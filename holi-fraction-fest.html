@@ -807,8 +807,8 @@ function pluck(freq,t,dur,vol,from){
   o1.type='sawtooth';o2.type='square';
   if(from){o1.frequency.setValueAtTime(from,t);o1.frequency.exponentialRampToValueAtTime(freq,t+.09);o2.frequency.setValueAtTime(from*2.004,t);o2.frequency.exponentialRampToValueAtTime(freq*2.004,t+.09)}
   else{o1.frequency.setValueAtTime(freq,t);o2.frequency.setValueAtTime(freq*2.004,t)}
-  f.type='bandpass';f.Q.value=1.8;f.frequency.setValueAtTime(Math.min(freq*8,6500),t);f.frequency.exponentialRampToValueAtTime(freq*2.2,t+dur*.8);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(vol*.35,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(Math.min(freq*5,3600),t);f.frequency.exponentialRampToValueAtTime(freq*2.2,t+dur*.8);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.014);g.gain.exponentialRampToValueAtTime(vol*.35,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   g2.gain.value=.22;o1.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(SND.music);
   o1.start(t);o2.start(t);o1.stop(t+dur+.05);o2.stop(t+dur+.05);
 }
@@ -855,14 +855,14 @@ const TUNES={
   bhupali:[[0,null,1,2,null,3,2,null,1,null,0,null,-1,null,0,null],[2,null,3,4,null,5,4,null,3,null,2,1,2,null,null,null],[5,null,5,6,5,null,4,3,4,null,3,2,1,null,0,null],[2,3,4,5,4,3,2,1,0,null,1,null,0,null,null,null]],
   khamaj:[[2,null,3,4,null,4,5,4,3,null,2,null,1,null,0,null],[4,null,5,6,null,7,null,6,5,null,4,3,2,null,null,null],[7,null,6,5,4,null,3,2,3,4,2,null,0,null,null,null],[0,1,2,3,4,5,4,3,2,null,1,2,0,null,null,null]]
 };
-const WORLD_MUSIC=[{raga:'kafi',sa:62,bpm:96,inst:'sitar'},{raga:'bhupali',sa:60,bpm:104,inst:'flute'},{raga:'khamaj',sa:61,bpm:100,inst:'sitar'},{raga:'kafi',sa:64,bpm:116,inst:'both'}];
+const WORLD_MUSIC=[{raga:'kafi',sa:62,bpm:84,inst:'sitar'},{raga:'bhupali',sa:60,bpm:88,inst:'sitar'},{raga:'khamaj',sa:61,bpm:86,inst:'sitar'},{raga:'kafi',sa:62,bpm:94,inst:'sitar'}];
 const THEKA=['dha',0,'ge',0,'na',0,'ti',0,'na',0,'ka',0,'dhi',0,'na',0];
 const THEKA2=['dha',0,'ge','na','na','ti','ti',0,'na','ka','dhi',0,'dha','ti','na','ti'];
 function setWorldMusic(i){SND.wi=i%WORLD_MUSIC.length}
 function degNote(scale,sa,deg){const n=scale.length,o8=Math.floor(deg/n);return sa+scale[((deg%n)+n)%n]+12*o8}
 function musicTick(){
   const c=SND.ctx;if(!c)return;
-  const calm=SND.mode!=='festive',cfg=calm?{raga:'yaman',sa:62,bpm:60,inst:'flute'}:WORLD_MUSIC[SND.wi];
+  const calm=SND.mode!=='festive',cfg=calm?{raga:'yaman',sa:62,bpm:66,inst:'sitar'}:WORLD_MUSIC[SND.wi];
   const scale=RAGA[cfg.raga],six=60/cfg.bpm/4;
   if(SND.next<c.currentTime)SND.next=c.currentTime+0.05;
   if(SND.droneNext<c.currentTime+.3){if(SND.droneNext<c.currentTime)SND.droneNext=c.currentTime+.05;
@@ -870,13 +870,13 @@ function musicTick(){
   while(SND.next<c.currentTime+0.2){
     const i=SND.step%16,cyc=Math.floor(SND.step/16),t=SND.next;
     if(calm){
-      // slow free flute phrases over the drone
+      // slow, soft sitar phrases with a very gentle tabla
+      {const st=THEKA[i];if(st)tabla(st,t,cfg.sa,.38)}
       if(i%4===0&&Math.random()<.62){const d0=SND.cd===undefined?2:SND.cd;let d=d0+pick([-2,-1,-1,1,1,2]);if(d<-2)d=0;if(d>8)d=6;if(i===0&&cyc%2===0)d=pick([0,4,7]);SND.cd=d;
-        const f=NOTE(degNote(scale,cfg.sa,d));flute(f,t,six*pick([3.5,3.5,7]),.07,Math.random()<.5?SND.lastF:0);SND.lastF=f}
+        const f=NOTE(degNote(scale,cfg.sa,d));pluck(f,t,six*pick([7,7,10]),.11,Math.random()<.5?SND.lastF:0);SND.lastF=f}
     }else{
       const fill=cyc%4===3,st=(fill?THEKA2:THEKA)[i];
-      if(st)tabla(st,t,cfg.sa,i===0?1.15:.9);
-      if(cfg.bpm>110&&i%4===2)noiseHit(t,.04,.05,5200,2,SND.music); // light jingle on fast levels
+      if(st)tabla(st,t,cfg.sa,i===0?.62:.48);
       // melody: two written lines, then two improvised lines, round and round
       const phase=Math.floor(cyc/2)%2,tune=TUNES[cfg.raga];
       let deg=null;
@@ -884,10 +884,9 @@ function musicTick(){
       else if(i%2===0||Math.random()<.35){const d0=SND.fd===undefined?4:SND.fd;let d=d0+pick([-1,-1,1,1,-2,2]);if(d<-1)d=1;if(d>9)d=7;if(i===0)d=pick([0,4,7]);SND.fd=d;deg=Math.random()<.2?null:d}
       if(deg!==null&&deg!==undefined){
         const f=NOTE(degNote(scale,cfg.sa,deg)),slide=Math.random()<.3&&SND.lastF?SND.lastF:0;
-        const useFlute=cfg.inst==='flute'||(cfg.inst==='both'&&phase===1);
-        if(useFlute)flute(f*2,t,six*1.9,.06,slide*2);else pluck(f,t,six*5,.2,slide);
+        pluck(f,t,six*6,.13,slide);
         SND.lastF=f}
-      if(i===0)pluck(NOTE(cfg.sa-12),t,1.4,.1,0);
+      if(i===0)pluck(NOTE(cfg.sa-12),t,1.6,.06,0);
     }
     SND.next+=six;SND.step++;
   }
