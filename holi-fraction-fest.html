@@ -772,15 +772,16 @@ $('learnNext').onclick=()=>{if(LS.tab<LTABS.length-1){LS.tab++;sfx.tap();renderL
    ====================================================== */
 const SND={ctx:null,master:null,music:null,sfx:null,on:true,timer:null,next:0,step:0,mode:'calm',wi:0,noise:null,droneNext:0,droneI:0,lastF:0,line:null};
 try{SND.on=localStorage.getItem(STORE+'.music')!=='off'}catch(e){}
-function audioInit(){
+function audioInit(testCtx){
   if(SND.ctx){if(SND.ctx.state==='suspended')SND.ctx.resume();return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  const c=SND.ctx=new AC();
-  SND.master=c.createGain();SND.master.gain.value=0.85;SND.master.connect(c.destination);
+  const c=SND.ctx=testCtx||new AC();
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.attack.value=.01;comp.release.value=.25;comp.connect(c.destination);
+  SND.master=c.createGain();SND.master.gain.value=0.8;SND.master.connect(comp);
   SND.music=c.createGain();SND.music.gain.value=0;SND.music.connect(SND.master);
-  const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain();dl.delayTime.value=.31;fb.gain.value=.28;wet.gain.value=.22;
+  const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain();dl.delayTime.value=.3;fb.gain.value=.18;wet.gain.value=.12;
   SND.music.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(SND.master);
-  SND.sfx=c.createGain();SND.sfx.gain.value=0.5;SND.sfx.connect(SND.master);
+  SND.sfx=c.createGain();SND.sfx.gain.value=0.32;SND.sfx.connect(SND.master);
   const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;SND.noise=nb;
 }
 const NOTE=n=>440*Math.pow(2,(n-69)/12);
@@ -800,100 +801,82 @@ function noiseHit(t,dur,vol,freq,q,dest){
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   s.connect(f);f.connect(g);g.connect(dest||SND.sfx);s.start(t,Math.random()*.5);s.stop(t+dur+.02);
 }
-/* plucked string with a bright buzzing bridge and an optional slide (meend) into the note */
-function pluck(freq,t,dur,vol,from){
+/* soft mallet-string voice (santoor / mandolin feel): rounded, no buzz, gentle decay */
+function santoor(freq,t,dur,vol){
   const c=SND.ctx;if(!c)return;
-  const o1=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),g2=c.createGain();
-  o1.type='sawtooth';o2.type='square';
-  if(from){o1.frequency.setValueAtTime(from,t);o1.frequency.exponentialRampToValueAtTime(freq,t+.09);o2.frequency.setValueAtTime(from*2.004,t);o2.frequency.exponentialRampToValueAtTime(freq*2.004,t+.09)}
-  else{o1.frequency.setValueAtTime(freq,t);o2.frequency.setValueAtTime(freq*2.004,t)}
-  f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(Math.min(freq*5,3600),t);f.frequency.exponentialRampToValueAtTime(freq*2.2,t+dur*.8);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.014);g.gain.exponentialRampToValueAtTime(vol*.35,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  g2.gain.value=.22;o1.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(SND.music);
+  const o1=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),f=c.createBiquadFilter();
+  o1.type='triangle';o1.frequency.value=freq;o2.type='sine';o2.frequency.value=freq*2;
+  f.type='lowpass';f.frequency.value=3000;f.Q.value=.3;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(vol*.3,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  g2.gain.value=.25;o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(f);f.connect(SND.music);
   o1.start(t);o2.start(t);o1.stop(t+dur+.05);o2.stop(t+dur+.05);
 }
-/* bamboo flute: soft attack, gentle vibrato, a little breath */
-function flute(freq,t,dur,vol,from){
+/* warm string pad that swells in and out under the tune */
+function pad(midis,t,dur,vol){
   const c=SND.ctx;if(!c)return;
-  const o1=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
-  o1.type='sine';o2.type='triangle';
-  if(from){o1.frequency.setValueAtTime(from,t);o1.frequency.exponentialRampToValueAtTime(freq,t+.12)}else o1.frequency.setValueAtTime(freq,t);
-  o2.frequency.setValueAtTime(freq*2,t);
-  lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(freq*.007,t+Math.min(.35,dur*.6));lfo.connect(lg);lg.connect(o1.frequency);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.07);g.gain.setValueAtTime(vol,t+Math.max(.08,dur-.12));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.06);
-  g2.gain.value=.12;o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(SND.music);
-  noiseHit(t,.09,vol*.25,freq*3,2,SND.music);
-  [o1,o2,lfo].forEach(x=>{x.start(t);x.stop(t+dur+.12)});
+  const f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=800;f.Q.value=.4;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.4);g.gain.setValueAtTime(vol,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.5);
+  f.connect(g);g.connect(SND.music);
+  for(const m of midis)for(const det of [-5,5]){const os=c.createOscillator();os.type='sawtooth';os.frequency.value=NOTE(m);os.detune.value=det;os.connect(f);os.start(t);os.stop(t+dur+.55)}
 }
-/* tabla strokes: bayan (bass drum, pitch bends up) and dayan (tuned to Sa) */
-function tabla(k,t,sa,v=1){
-  const d=SND.music,hi=NOTE(sa+12);
-  const bass=(vol,len)=>{const c=SND.ctx,os=c.createOscillator(),g=c.createGain();os.type='sine';
-    os.frequency.setValueAtTime(72,t);os.frequency.exponentialRampToValueAtTime(118,t+.09);os.frequency.exponentialRampToValueAtTime(84,t+len);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol*v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
-    os.connect(g);g.connect(d);os.start(t);os.stop(t+len+.05)};
-  const ring=(vol,len)=>{tone(hi,t,len,{vol:vol*v,dest:d,attack:.003});tone(hi*2.01,t,len*.6,{vol:vol*v*.3,dest:d,attack:.003,type:'triangle'});noiseHit(t,.025,vol*v*.5,2600,1.2,d)};
-  if(k==='dha'){bass(.5,.38);ring(.16,.2)}
-  else if(k==='ge')bass(.42,.34);
-  else if(k==='dhi'){bass(.36,.3);ring(.13,.26)}
-  else if(k==='na')ring(.17,.16);
-  else if(k==='ti'){tone(hi*1.5,t,.05,{vol:.1*v,dest:d,attack:.002,type:'triangle'});noiseHit(t,.03,.1*v,3400,1.5,d)}
-  else if(k==='ka')noiseHit(t,.06,.22*v,1100,1.1,d);
+function bassNote(freq,t,dur,vol){
+  const c=SND.ctx;if(!c)return;const os=c.createOscillator(),g=c.createGain();os.type='sine';os.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  os.connect(g);g.connect(SND.music);os.start(t);os.stop(t+dur+.05);
 }
-function droneString(t,midi,vol){
-  const c=SND.ctx,os=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
-  os.type='sawtooth';os.frequency.value=NOTE(midi);o2.type='sawtooth';o2.frequency.value=NOTE(midi)*1.003;
-  f.type='lowpass';f.Q.value=3;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(2200,t+.5);f.frequency.exponentialRampToValueAtTime(600,t+3.6);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+4);
-  os.connect(f);o2.connect(f);f.connect(g);g.connect(SND.music);os.start(t);o2.start(t);os.stop(t+4.1);o2.stop(t+4.1);
+/* soft dholak-style hand drum */
+function drum(k,t,v){
+  const c=SND.ctx;if(!c)return;
+  const thump=(f0,f1,len,vol)=>{const os=c.createOscillator(),g=c.createGain();os.type='sine';os.frequency.setValueAtTime(f0,t);os.frequency.exponentialRampToValueAtTime(f1,t+len*.7);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);os.connect(g);g.connect(SND.music);os.start(t);os.stop(t+len+.05)};
+  if(k==='dha')thump(125,64,.24,.4);
+  else if(k==='ge')thump(98,72,.17,.22);
+  else if(k==='tak'){thump(340,250,.08,.1);noiseHit(t,.05,.07*v,1900,1,SND.music)}
+  else if(k==='ti')noiseHit(t,.03,.035*v,3200,1.2,SND.music);
 }
-/* ragas as scale steps above Sa. Kafi is the raga of traditional Holi songs. */
-const RAGA={kafi:[0,2,3,5,7,9,10],bhupali:[0,2,4,7,9],khamaj:[0,2,4,5,7,9,10],yaman:[0,2,4,6,7,9,11]};
-/* original melodies written as scale degrees (0 = Sa); 16 steps per line, null = hold */
-const TUNES={
-  kafi:[[4,null,4,5,4,null,3,2,3,null,4,null,2,1,0,null],[0,null,1,2,3,null,4,null,5,4,3,2,3,null,null,null],[4,null,6,null,7,null,6,5,4,null,3,4,2,null,null,null],[7,8,7,6,5,null,4,null,3,2,1,null,0,null,null,null]],
-  bhupali:[[0,null,1,2,null,3,2,null,1,null,0,null,-1,null,0,null],[2,null,3,4,null,5,4,null,3,null,2,1,2,null,null,null],[5,null,5,6,5,null,4,3,4,null,3,2,1,null,0,null],[2,3,4,5,4,3,2,1,0,null,1,null,0,null,null,null]],
-  khamaj:[[2,null,3,4,null,4,5,4,3,null,2,null,1,null,0,null],[4,null,5,6,null,7,null,6,5,null,4,3,2,null,null,null],[7,null,6,5,4,null,3,2,3,4,2,null,0,null,null,null],[0,1,2,3,4,5,4,3,2,null,1,2,0,null,null,null]]
-};
-const WORLD_MUSIC=[{raga:'kafi',sa:62,bpm:84,inst:'sitar'},{raga:'bhupali',sa:60,bpm:88,inst:'sitar'},{raga:'khamaj',sa:61,bpm:86,inst:'sitar'},{raga:'kafi',sa:62,bpm:94,inst:'sitar'}];
-const THEKA=['dha',0,'ge',0,'na',0,'ti',0,'na',0,'ka',0,'dhi',0,'na',0];
-const THEKA2=['dha',0,'ge','na','na','ti','ti',0,'na','ka','dhi',0,'dha','ti','na','ti'];
+/* An original, catchy film-song style tune in a major key: melody as scale steps (0 = home note), 16 steps a bar */
+const MAJOR=[0,2,4,5,7,9,11],N_=null;
+const MEL=[
+  [4,N_,4,5,4,N_,2,N_,4,N_,N_,N_,2,N_,1,N_],
+  [0,N_,0,1,2,N_,1,N_,0,N_,N_,N_,-2,N_,N_,N_],
+  [3,N_,3,4,5,N_,4,N_,3,N_,5,N_,4,N_,3,N_],
+  [4,N_,6,N_,8,N_,6,N_,4,N_,N_,N_,N_,N_,N_,N_],
+  [7,N_,7,N_,5,N_,3,N_,5,N_,N_,N_,3,N_,5,N_],
+  [4,N_,4,N_,2,N_,0,N_,2,N_,N_,N_,N_,N_,N_,N_],
+  [3,N_,2,N_,3,N_,5,N_,4,N_,3,N_,2,N_,1,N_],
+  [1,N_,N_,N_,-1,N_,1,N_,0,N_,N_,N_,N_,N_,N_,N_]];
+const CHORD={I:[0,4,7],vi:[-3,0,4],IV:[-7,-3,0],V:[-5,-1,2]},BASSN={I:0,vi:9,IV:5,V:7};
+const PROG=['I','I','vi','vi','IV','IV','V','V','IV','IV','I','I','IV','IV','V','I'];
+const GROOVE=['dha','','ti','','tak','','ge','ti','dha','','ti','ge','tak','','ti','ti'];
+const WORLD_MUSIC=[{sa:62,bpm:96},{sa:64,bpm:100},{sa:60,bpm:94},{sa:62,bpm:106}];
 function setWorldMusic(i){SND.wi=i%WORLD_MUSIC.length}
-function degNote(scale,sa,deg){const n=scale.length,o8=Math.floor(deg/n);return sa+scale[((deg%n)+n)%n]+12*o8}
+function degNote(sa,deg){const o8=Math.floor(deg/7);return sa+MAJOR[((deg%7)+7)%7]+12*o8}
+function musicStep(step,t,calm,cfg){
+  const six=60/cfg.bpm/4,i=step%16,bar=Math.floor(step/16)%8,loop=Math.floor(step/128),ch=PROG[bar*2+(i<8?0:1)];
+  if(i%8===0){pad(CHORD[ch].map(x=>cfg.sa+x),t,six*8,calm?.016:.02);
+    bassNote(NOTE(cfg.sa-24+BASSN[ch]),t,six*(calm?7:3.5),calm?.1:.15)}
+  if(!calm){
+    if(i===6||i===14)bassNote(NOTE(cfg.sa-24+BASSN[ch]),t,six*1.8,.1);
+    const d=bar===7&&i>=12?['tak','tak','ge','tak'][i-12]:GROOVE[i];if(d)drum(d,t,i===0?1:.8);
+    if(i%2===1){const c3=CHORD[ch];santoor(NOTE(cfg.sa+12+c3[((i-1)/2)%3]),t,six*2,.022)}
+  }else if(i%4===2){const c3=CHORD[ch];santoor(NOTE(cfg.sa+c3[(i>>2)%3]),t,six*4,.03)}
+  const deg=MEL[bar][i];
+  if(deg!==null){
+    let len=1;while(i+len<16&&MEL[bar][i+len]===null)len++;
+    const f=NOTE(degNote(cfg.sa,deg))*(loop%2?2:1),v=(calm?.085:.1)*(loop%2?.7:1);
+    santoor(f,t,six*len+.5,v);
+    if(len>=4)santoor(f,t+six*2,six*(len-2)+.4,v*.45); // soft second strike on long notes, mandolin style
+  }
+}
 function musicTick(){
   const c=SND.ctx;if(!c)return;
-  const calm=SND.mode!=='festive',cfg=calm?{raga:'yaman',sa:62,bpm:66,inst:'sitar'}:WORLD_MUSIC[SND.wi];
-  const scale=RAGA[cfg.raga],six=60/cfg.bpm/4;
+  const calm=SND.mode!=='festive',cfg=calm?{sa:62,bpm:72}:WORLD_MUSIC[SND.wi],six=60/cfg.bpm/4;
   if(SND.next<c.currentTime)SND.next=c.currentTime+0.05;
-  if(SND.droneNext<c.currentTime+.3){if(SND.droneNext<c.currentTime)SND.droneNext=c.currentTime+.05;
-    const seq=[cfg.sa-17,cfg.sa-12,cfg.sa-12,cfg.sa-24];droneString(SND.droneNext,seq[SND.droneI++%4],calm?.06:.045);SND.droneNext+=1.25}
-  while(SND.next<c.currentTime+0.2){
-    const i=SND.step%16,cyc=Math.floor(SND.step/16),t=SND.next;
-    if(calm){
-      // slow, soft sitar phrases with a very gentle tabla
-      {const st=THEKA[i];if(st)tabla(st,t,cfg.sa,.38)}
-      if(i%4===0&&Math.random()<.62){const d0=SND.cd===undefined?2:SND.cd;let d=d0+pick([-2,-1,-1,1,1,2]);if(d<-2)d=0;if(d>8)d=6;if(i===0&&cyc%2===0)d=pick([0,4,7]);SND.cd=d;
-        const f=NOTE(degNote(scale,cfg.sa,d));pluck(f,t,six*pick([7,7,10]),.11,Math.random()<.5?SND.lastF:0);SND.lastF=f}
-    }else{
-      const fill=cyc%4===3,st=(fill?THEKA2:THEKA)[i];
-      if(st)tabla(st,t,cfg.sa,i===0?.62:.48);
-      // melody: two written lines, then two improvised lines, round and round
-      const phase=Math.floor(cyc/2)%2,tune=TUNES[cfg.raga];
-      let deg=null;
-      if(phase===0)deg=tune[cyc%tune.length][i];
-      else if(i%2===0||Math.random()<.35){const d0=SND.fd===undefined?4:SND.fd;let d=d0+pick([-1,-1,1,1,-2,2]);if(d<-1)d=1;if(d>9)d=7;if(i===0)d=pick([0,4,7]);SND.fd=d;deg=Math.random()<.2?null:d}
-      if(deg!==null&&deg!==undefined){
-        const f=NOTE(degNote(scale,cfg.sa,deg)),slide=Math.random()<.3&&SND.lastF?SND.lastF:0;
-        pluck(f,t,six*6,.13,slide);
-        SND.lastF=f}
-      if(i===0)pluck(NOTE(cfg.sa-12),t,1.6,.06,0);
-    }
-    SND.next+=six;SND.step++;
-  }
+  while(SND.next<c.currentTime+0.2){musicStep(SND.step,SND.next,calm,cfg);SND.next+=six;SND.step++}
 }
 function musicStart(){
   if(!SND.ctx||!SND.on||SND.timer)return;
-  SND.next=SND.ctx.currentTime+0.1;SND.droneNext=SND.ctx.currentTime+.05;SND.step=0;
+  SND.next=SND.ctx.currentTime+0.1;SND.step=0;
   SND.music.gain.cancelScheduledValues(SND.ctx.currentTime);
   SND.music.gain.setTargetAtTime(1,SND.ctx.currentTime,0.3);
   SND.timer=setInterval(musicTick,50);musicTick();
@@ -923,11 +906,11 @@ const sfx={
   t(){return SND.ctx?SND.ctx.currentTime:0},
   tap(){if(!SND.ctx)return;tone(NOTE(86),this.t(),.08,{vol:.12,type:'triangle'})},
   good(){if(!SND.ctx)return;const t=this.t();[74,78,81].forEach((n,i)=>tone(NOTE(n),t+i*.07,.25,{vol:.16,type:'triangle'}))},
-  nope(){if(!SND.ctx)return;tone(220,this.t(),.2,{to:150,vol:.16,type:'triangle'})},
-  splash(n){if(!SND.ctx)return;const t=this.t();noiseHit(t,.35,.3,900,0.7);tone(520,t,.25,{to:180,vol:.14});
+  nope(){if(!SND.ctx)return;tone(294,this.t(),.18,{vol:.1,type:'triangle'})},
+  splash(n){if(!SND.ctx)return;const t=this.t();noiseHit(t,.3,.12,900,0.7);
     for(let i=0;i<Math.min(n,8);i++)tone(NOTE(74+[0,2,4,7,9,12,14,16][i]),t+.05+i*.05,.18,{vol:.1,type:'triangle'})},
   puff(){if(!SND.ctx)return;noiseHit(this.t(),.18,.12,1800,0.8)},
-  rival(){if(!SND.ctx)return;const t=this.t();noiseHit(t,.3,.2,600,0.7);tone(300,t,.22,{to:140,vol:.12,type:'triangle'})},
+  rival(){if(!SND.ctx)return;const t=this.t();noiseHit(t,.25,.09,700,0.7);tone(392,t,.2,{vol:.08,type:'triangle'})},
   power(){if(!SND.ctx)return;const t=this.t();[86,90,93,98,102].forEach((n,i)=>tone(NOTE(n),t+i*.05,.3,{vol:.13,type:'triangle'}))},
   win(){if(!SND.ctx)return;const t=this.t();[74,78,81,86,81,86,90].forEach((n,i)=>tone(NOTE(n),t+i*.11,i===6?.7:.2,{vol:.2,type:'triangle'}));noiseHit(t+.66,.5,.15,3000,.6)},
   oops(){if(!SND.ctx)return;const t=this.t();[69,66,62].forEach((n,i)=>tone(NOTE(n),t+i*.18,.3,{vol:.18,type:'triangle'}))},
