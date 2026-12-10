@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holi Fraction Fest: Learn, Practice & Play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --lagoon:#7A1FA2; --deep:#4A0E6B; --foam:#FFC24D; --coral:#FF2E88;
+  --lilac:#22B8CF; --sand:#FFF1C4; --ink:#2A1B3D; --paper:#FFFFFF;
+  --good:#1FAF6B; --bad:#F0476A; --soft:#6B5A7D;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+html{background:#FFE3F0}
+body{
+  font-family:"Fredoka","Trebuchet MS","Comic Sans MS",system-ui,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(155deg,#FFF4D9 0%,#FFE0EE 38%,#DDF3FF 72%,#E3FFE6 100%) fixed;
+  -webkit-font-smoothing:antialiased;
+}
+.bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bubbles span{position:absolute;bottom:-220px;border-radius:50%;filter:blur(26px);opacity:.42;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-135vh) translateX(60px) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.bubbles span{animation:none;bottom:auto}}
+main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:20px 16px 60px}
+.screen{display:none}
+.screen.on{display:block}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;margin:.2em 0 .25em;font-weight:700;letter-spacing:-.01em;
+  background:linear-gradient(90deg,#FF2E88,#FF8A00 30%,#1FAF6B 55%,#1E9BFF 78%,#9B4DFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.6rem;margin:.2em 0 .4em;color:var(--deep)}
+p{font-size:1.15rem;line-height:1.5}
+.card{background:var(--paper);border-radius:28px;padding:26px 26px 22px;box-shadow:0 8px 0 rgba(122,31,162,.16);border:3px solid #fff}
+.home-hero{text-align:center;padding-top:20px}
+.home-hero .shell{font-size:4rem;line-height:1}
+.home-hero p{max-width:34em;margin:0 auto 1em}
+.rules{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:18px 0 24px}
+.rules div{background:#FFF8E6;border:2px dashed var(--foam);border-radius:18px;padding:10px 16px;font-size:1.05rem}
+label.name{display:block;font-size:1.1rem;margin-bottom:6px}
+input[type=text],input[inputmode]{font-family:inherit;font-size:1.4rem;padding:10px 16px;border-radius:16px;border:3px solid var(--foam);outline:none;color:var(--ink);background:#fff}
+input:focus{border-color:var(--lilac);box-shadow:0 0 0 4px rgba(34,184,207,.3)}
+button{font-family:inherit;cursor:pointer}
+.btn{font-size:1.25rem;font-weight:600;border:none;border-radius:999px;padding:13px 28px;background:var(--coral);color:#fff;box-shadow:0 5px 0 #C4156A;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #C4156A}
+.btn.alt{background:#fff;color:var(--lagoon);box-shadow:0 5px 0 #E3C8F0;border:2px solid #F0DDF8}
+.btn.sea{background:var(--lagoon);box-shadow:0 5px 0 var(--deep)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.pearl:focus-visible,.choice:focus-visible{outline:4px solid var(--lilac);outline-offset:3px}
+/* colour-dot progress */
+.string{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 16px;padding:8px 10px;position:relative}
+.pearl{width:32px;height:32px;border-radius:50%;border:none;font-size:.82rem;font-weight:600;color:var(--lagoon);
+  background:radial-gradient(circle at 35% 30%,#fff 0 18%,#F6ECFB 40%,#E2CDEF 100%);box-shadow:0 2px 0 rgba(74,14,107,.2)}
+.pearl.done{color:#fff;background:radial-gradient(circle at 35% 30%,#FFD1E6 0 12%,#FF5FA2 45%,#E0187A 100%)}
+.pearl.done:nth-child(5n+2){background:radial-gradient(circle at 35% 30%,#FFF0B8 0 12%,#FFB703 45%,#E08A00 100%)}
+.pearl.done:nth-child(5n+3){background:radial-gradient(circle at 35% 30%,#C9E8FF 0 12%,#1E9BFF 45%,#0B6FD0 100%)}
+.pearl.done:nth-child(5n+4){background:radial-gradient(circle at 35% 30%,#C8F5DA 0 12%,#2EC76B 45%,#138A45 100%)}
+.pearl.done:nth-child(5n+5){background:radial-gradient(circle at 35% 30%,#E5D2FF 0 12%,#9B4DFF 45%,#6A22C9 100%)}
+.pearl.cur{transform:scale(1.25);box-shadow:0 0 0 3px var(--lilac)}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.qnum{font-weight:700;color:var(--coral);font-size:1.1rem}
+.qtype{font-size:.95rem;color:var(--soft)}
+.qtext{font-size:1.3rem;line-height:1.75;margin:6px 0 10px}
+.figure{display:flex;justify-content:center;margin:6px 0 14px}
+.figure svg{max-width:100%;height:auto;max-height:270px}
+.note{text-align:center;font-size:1.05rem;color:var(--soft);margin-top:-6px;margin-bottom:10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.choices{grid-template-columns:1fr}}
+.choice{display:flex;align-items:center;gap:12px;text-align:left;font-size:1.2rem;padding:12px 14px;border-radius:18px;border:3px solid #F1E1F7;background:#FFFBFE;color:var(--ink);min-height:68px}
+.choice .let{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#F3E4FA;color:var(--lagoon)}
+.choice.sel{border-color:var(--coral);background:#FFF0F7}
+.choice.sel .let{background:var(--coral);color:#fff}
+.numrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.numrow input{width:210px}
+.unit{font-size:1.3rem;color:var(--soft)}
+.prev{font-size:1.4rem;color:var(--lagoon);font-weight:600;min-width:10px}
+.hintline{font-size:1rem;color:var(--soft);margin:10px 0 0}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+/* stacked fractions */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.84em;line-height:1.08;margin:0 .14em;font-weight:600}
+.fr>span:first-child{border-bottom:.12em solid currentColor;padding:0 .22em .02em}
+.fr>span:last-child{padding:.02em .22em 0}
+.mx{white-space:nowrap}
+/* results */
+.scorebox{text-align:center}
+.bigscore{font-size:4.2rem;font-weight:700;color:var(--deep);line-height:1}
+.bigscore small{font-size:1.6rem;color:var(--soft)}
+.stars{font-size:2.4rem;letter-spacing:6px;margin:6px 0}
+.reward{display:inline-block;background:var(--sand);border-radius:20px;padding:12px 20px;font-size:1.25rem;margin:10px 0 16px;border:3px solid #FFD27A}
+.review{margin-top:22px;display:grid;gap:14px}
+.rv{background:#fff;border-radius:22px;padding:16px 18px;border-left:10px solid var(--good)}
+.rv.wrong{border-left-color:var(--bad);background:#FFF7F9}
+.rv h3{margin:0 0 6px;font-size:1.15rem;display:flex;gap:8px;align-items:center}
+.rv .tag{font-size:.95rem;font-weight:600;padding:2px 10px;border-radius:999px;color:#fff;background:var(--good)}
+.rv.wrong .tag{background:var(--bad)}
+.rv p{margin:.3em 0;font-size:1.05rem;line-height:1.75}
+.rv .ans{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0;align-items:center}
+.rv .chip{border-radius:12px;padding:4px 12px;font-size:1.02rem}
+.chip.mine{background:#FFE1E8;color:#9B1C3F}
+.chip.mine.ok{background:#DDF6E9;color:#126B40}
+.chip.right{background:#DDF6E9;color:#126B40}
+.chip.tip{background:#FFF1C4;color:#7A5200}
+.rv .how{background:#FBF4FF;border-radius:14px;padding:10px 14px;margin-top:6px;line-height:1.95;font-size:1.05rem}
+.rv .figure svg{max-height:210px}
+.filter{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.rv.fixed{border-left-color:#8E5BE8;background:#FAF7FF}
+.rv.fixed .tag{background:#8E5BE8}
+.choice.struck{opacity:.45;text-decoration:line-through;cursor:not-allowed;background:#F3F3F3}
+.firsttry{background:#FFF3D6;border:2px dashed #FFC86B;border-radius:16px;padding:8px 14px;margin:6px 0 4px;font-size:1.05rem}
+.qsub{color:var(--soft);font-weight:500;font-size:.95rem}
+.tofix{display:flex;gap:8px;flex-wrap:wrap}
+.pearl.wrongp{display:inline-grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff 0 15%,#FFC2CC 45%,#F0476A 100%);color:#fff;width:36px;height:36px;font-size:.95rem}
+.breakdown{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.bd{border-radius:999px;padding:4px 12px;font-size:1rem}
+.b1{background:#DDF6E9;color:#126B40}.b2{background:#EEE8FF;color:#5B3FC4}.b3{background:#FFE1E6;color:#9B1C34}
+/* learn */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.tab{border:2px solid #F0DDF8;background:#fff;color:var(--lagoon);border-radius:999px;padding:8px 14px;font-size:1rem;font-weight:600}
+.tab.on{background:var(--lagoon);border-color:var(--lagoon);color:#fff}
+.steppers{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.stp{display:inline-flex;align-items:center;gap:6px;background:#FFF8E6;border-radius:16px;padding:6px 10px;font-size:1rem}
+.stp button{width:40px;height:40px;border-radius:50%;border:none;background:var(--lagoon);color:#fff;font-size:1.4rem;font-weight:700;line-height:1}
+.stp output{min-width:1.6em;text-align:center;font-size:1.3rem;font-weight:700}
+.eq{text-align:center;font-size:1.6rem;font-weight:600;color:var(--deep);margin:12px 0;line-height:2}
+.lstep{display:flex;gap:12px;align-items:flex-start;background:#FBF4FF;border-radius:16px;padding:10px 14px;margin:8px 0;font-size:1.12rem;line-height:1.9;animation:pop .35s ease}
+.lstep i{flex:none;font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;margin-top:4px}
+.lstep.fin{background:#DDF6E9}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media (max-width:560px){.clues{grid-template-columns:1fr}}
+.clue{border-radius:18px;padding:12px 14px;font-size:1.05rem;line-height:1.6}
+.clue b{font-size:1.15rem}
+.divs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.divs button{font-size:1.3rem;font-weight:700;border:none;border-radius:16px;padding:10px 18px;color:#fff}
+.center{text-align:center}
+/* music button */
+#muteBtn{position:fixed;top:10px;right:10px;z-index:5;padding:8px 16px;font-size:1rem}
+/* game */
+#gameWrap{width:min(1000px,96vw);margin-left:50%;transform:translateX(-50%);position:relative}
+canvas{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 8px 0 rgba(74,14,107,.3);background:#FFE9C7;touch-action:manipulation;cursor:pointer}
+.gbar{display:flex;justify-content:space-between;align-items:center;margin:34px 4px 10px;gap:10px;flex-wrap:wrap}
+.gbar .help{font-size:1rem;color:var(--deep);flex:1;min-width:240px}
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(74,14,107,.55);border-radius:24px;padding:16px}
+.overlay.on{display:flex}
+.overlay .card{text-align:center;max-width:520px;max-height:100%;overflow:auto}
+.overlay .card p{font-size:1.02rem;margin:.4em 0}
+</style>
+</head>
+<body>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+<button class="btn alt" id="muteBtn" aria-label="Turn music off">🎵 Music on</button>
+<main>
+
+<!-- HOME -->
+<section class="screen on" id="home">
+  <div class="home-hero">
+    <div class="shell" id="secretShell" aria-hidden="true" style="user-select:none;-webkit-user-select:none;cursor:default">🎨</div>
+    <h1>Holi Fraction Fest</h1>
+    <p>Learn the tricks for multiplying fractions and mixed numbers, answer twenty questions picked from a bank of 100, then play a Holi colour-strategy game. Every right answer earns one minute of game time. Your progress is saved, so you can close the page and come back.</p>
+  </div>
+  <div class="card">
+    <div class="rules">
+      <div>💡 Learn with pictures</div>
+      <div>✏️ 20 questions, then check</div>
+      <div>🎨 1 correct = 1 game minute</div>
+    </div>
+    <label class="name" for="playerName">What's your name?</label>
+    <div class="numrow">
+      <input type="text" id="playerName" placeholder="Your name" maxlength="20" autocomplete="off">
+      <button class="btn sea" id="learnBtn">Learn the tricks</button>
+      <button class="btn" id="startBtn">Start the questions</button>
+    </div>
+    <p id="history" style="font-size:1.05rem;margin:14px 0 0"></p>
+    <p style="font-size:1rem;color:#6B5A7D;margin-bottom:0">Tip: Change mixed numbers to fractions, multiply the tops and the bottoms, then write the answer in simplest form.</p>
+  </div>
+</section>
+
+<!-- LEARN -->
+<section class="screen" id="learn">
+  <div class="card">
+    <h2>Learn the tricks</h2>
+    <div class="tabs" id="ltabs"></div>
+    <div id="lbody"></div>
+    <div class="navrow"><button class="btn alt" id="learnHome">Back</button><button class="btn" id="learnNext">Next trick</button></div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="screen" id="quiz">
+  <div class="string" id="pearls" aria-label="Question progress"></div>
+  <div class="card" id="qcard"></div>
+</section>
+
+<!-- RESULTS -->
+<section class="screen" id="results">
+  <div class="card scorebox" id="scorebox"></div>
+  <div class="filter" id="filterRow">
+    <button class="btn alt" id="showWrong">Show only the ones to fix</button>
+    <button class="btn alt" id="showAll">Show all</button>
+  </div>
+  <div class="review" id="review"></div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <div id="gameWrap">
+    <div class="gbar">
+      <span class="help"><b>Rang Rani:</b> tap a colour bowl (or keys 1 to 6). Your patch turns that colour and soaks up every touching tile of the same colour. Colour more than half the board to win!</span>
+      <span style="display:flex;gap:8px"><button class="btn alt" id="howBtn" style="padding:8px 18px;font-size:1rem">How to play</button><button class="btn alt" id="pauseBtn" style="padding:8px 18px;font-size:1rem">Pause</button></span>
+    </div>
+    <div style="position:relative">
+      <canvas id="cv" width="960" height="540" aria-label="Holi colour strategy game"></canvas>
+      <div class="overlay" id="ov"><div class="card" id="ovCard"></div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ---------------- drifting colour puffs ---------------- */
+(function(){
+  const b=document.getElementById('bubbles'),cols=['#FF3D8B','#FFB703','#1E9BFF','#2EC76B','#9B4DFF','#FF6B2C'];
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span');const d=120+Math.random()*180;
+    s.style.width=s.style.height=d+'px';s.style.left=(Math.random()*110-10)+'%';s.style.background=cols[i%cols.length];
+    s.style.animationDuration=(22+Math.random()*22)+'s';s.style.animationDelay=(-Math.random()*40)+'s';
+    b.appendChild(s);
+  }
+})();
+
+/* ---------------- pretty stacked fractions ---------------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function pf(s){
+  return String(s).replace(/(?:(\d+) )?(\d+)\/(\d+)/g,(m,w,n,d)=>
+    `<span class="mx">${w||''}<span class="fr"><span>${n}</span><span>${d}</span></span></span>`);
+}
+function shade(hex,amt){
+  let n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
+  const f=v=>Math.max(0,Math.min(255,Math.round(amt>0?v+(255-v)*amt:v*(1+amt))));
+  return '#'+((1<<24)|(f(r)<<16)|(f(g)<<8)|f(b)).toString(16).slice(1);
+}
+
+/* ---------------- figure renderer: labelled rectangles, area models, pies ---------------- */
+function figure(spec){
+  if(!spec) return '';
+  const FONT='font-family="Fredoka,Trebuchet MS,sans-serif" fill="#2A1B3D"';
+  const out=[];
+  // label like "2 3/5 ft" drawn with a stacked fraction, centred on (cx,cy)
+  const label=(cx,cy,s,col)=>{
+    const m=String(s).match(/^(?:(\d+) )?(?:(\d+)\/(\d+))?\s*(.*)$/),w=m[1]||'',n=m[2]||'',d=m[3]||'',u=m[4]||'';
+    const wW=w?w.length*11+3:0,fW=n?Math.max(n.length,d.length)*9.5+8:0,uW=u?u.length*8.6+6:0,x0=cx-(wW+fW+uW)/2;
+    const f=col?FONT.replace('#2A1B3D',col):FONT;
+    if(w)out.push(`<text x="${x0}" y="${cy+7}" font-size="20" font-weight="700" ${f}>${w}</text>`);
+    if(n){const fx=x0+wW+fW/2;
+      out.push(`<text x="${fx}" y="${cy-3}" text-anchor="middle" font-size="15" font-weight="700" ${f}>${n}</text>`);
+      out.push(`<line x1="${fx-fW/2+2}" y1="${cy+1.5}" x2="${fx+fW/2-2}" y2="${cy+1.5}" stroke="${col||'#2A1B3D'}" stroke-width="2"/>`);
+      out.push(`<text x="${fx}" y="${cy+16}" text-anchor="middle" font-size="15" font-weight="700" ${f}>${d}</text>`)}
+    if(u)out.push(`<text x="${x0+wW+fW+5}" y="${cy+6}" font-size="16" font-weight="600" ${f}>${u}</text>`);
+  };
+  const num=s=>{const m=String(s).match(/^(?:(\d+) )?(?:(\d+)\/(\d+))?/);return (+(m[1]||0))+(m[2]?m[2]/m[3]:0)};
+  const PALS=[['#FF8FBE','#FF3D8B'],['#FFD56B','#F29D00'],['#8CCBFF','#1E9BFF'],['#8FE3B0','#1FAF6B'],['#C9A4FF','#8E5BE8'],['#FFB38A','#FF6B2C']];
+  let VW=340,VH=240;
+  if(spec.type==='rect'){
+    const ratio=Math.max(.38,Math.min(2.6,num(spec.top)/num(spec.side)));
+    let w,h;if(ratio>=1){w=220;h=Math.max(78,220/ratio)}else{h=170;w=Math.max(72,170*ratio)}
+    const x=(300-w)/2+6,y=44;VH=y+h+16;
+    const [c1,c2]=PALS[(spec.color||0)%PALS.length],id='g'+Math.random().toString(36).slice(2,8);
+    out.push(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`);
+    out.push(`<rect x="${x+5}" y="${y+6}" width="${w}" height="${h}" rx="6" fill="rgba(74,14,107,.15)"/>`);
+    out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="url(#${id})" stroke="${shade(c2,-.35)}" stroke-width="2.5"/>`);
+    out.push(`<rect x="${x+7}" y="${y+7}" width="${w-14}" height="${h-14}" rx="3" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="3 5"/>`);
+    label(x+w/2,20,spec.top);
+    const sw=String(spec.side).length*9+10;label(x+w+12+sw/2,y+h/2,spec.side);VW=Math.max(340,x+w+sw+30);
+  }
+  if(spec.type==='model'){
+    const {a,b,c,d}=spec,s=Math.min(32,250/b,190/d),x0=66,y0=52,w=b*s,h=d*s;VW=x0+w+24;VH=y0+h+18;
+    for(let r=0;r<d;r++)for(let k=0;k<b;k++){
+      const inA=k<a,inC=r<c,fill=inA&&inC?'#8E5BE8':inA?'#FFC0DA':inC?'#BFE2FF':'#FFFFFF';
+      out.push(`<rect x="${x0+k*s}" y="${y0+r*s}" width="${s}" height="${s}" fill="${fill}" stroke="#5B4A6E" stroke-width="1.4"/>`)}
+    out.push(`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="#2A1B3D" stroke-width="2.6" rx="2"/>`);
+    out.push(`<path d="M${x0+2} ${y0-8} v-6 h${a*s-4} v6" fill="none" stroke="#FF3D8B" stroke-width="2.4"/>`);
+    label(x0+a*s/2,y0-30,`${a}/${b}`,'#D81B72');
+    out.push(`<path d="M${x0-8} ${y0+2} h-6 v${c*s-4} h6" fill="none" stroke="#1E9BFF" stroke-width="2.4"/>`);
+    label(x0-38,y0+c*s/2,`${c}/${d}`,'#0B6FD0');
+  }
+  if(spec.type==='pies'){
+    const {w,n,d}=spec,R=34,gap=12,tot=w+(n?1:0);VW=tot*(2*R+gap)+gap;VH=2*R+20;
+    for(let p=0;p<tot;p++){const cx=gap+R+p*(2*R+gap),cy=R+10,full=p<w;
+      for(let k=0;k<d;k++){const a0=-Math.PI/2+k*2*Math.PI/d,a1=a0+2*Math.PI/d,on=full||k<n;
+        out.push(`<path d="M${cx} ${cy} L${(cx+R*Math.cos(a0)).toFixed(1)} ${(cy+R*Math.sin(a0)).toFixed(1)} A${R} ${R} 0 0 1 ${(cx+R*Math.cos(a1)).toFixed(1)} ${(cy+R*Math.sin(a1)).toFixed(1)} Z" fill="${on?PALS[p%6][0]:'#fff'}" stroke="${on?PALS[p%6][1]:'#BBA9C9'}" stroke-width="1.8"/>`)}
+    }
+  }
+  return `<svg viewBox="0 0 ${Math.round(VW)} ${Math.round(VH)}" width="${Math.round(VW)}" height="${Math.round(VH)}" role="img" aria-label="${spec.alt||'figure'}">${out.join('')}</svg>`;
+}
+
+/* @@BANK-START@@  (topic: multiplying fractions and mixed numbers, grade 5) */
+/* ---------------- question bank (100 questions) ---------------- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function simp(r){const g=gcd(r[0],r[1]);return [r[0]/g,r[1]/g]}
+function raw(r){const n=r[0],d=r[1];if(d===1)return String(n);const w=Math.floor(n/d),m=n-w*d;return m===0?String(w):w?`${w} ${m}/${d}`:`${n}/${d}`}
+function str(r){return raw(simp(r))}
+function val(r){return r[0]/r[1]}
+/* number -> simplest mixed-number text, e.g. 2.7 -> "2 7/10" */
+function fmt(x){x=Number(x);if(Number.isInteger(x))return String(x);for(let d=2;d<=3000;d++){const n=Math.round(x*d);if(Math.abs(x-n/d)<1e-9)return str([n,d])}return String(x)}
+/* text like "2 7/10", "27/10" or "3" -> number */
+function pv(s){const t=String(s).trim();let m=t.match(/^(\d+) (\d+)\/(\d+)$/);if(m)return +m[1]+m[2]/m[3];m=t.match(/^(\d+)\/(\d+)$/);if(m)return m[1]/m[2];return /^\d+$/.test(t)?+t:NaN}
+const o=(w,n,d)=>({w,n,d});
+const disp=x=>x.n?(x.w?`${x.w} ${x.n}/${x.d}`:`${x.n}/${x.d}`):String(x.w);
+const imp=x=>[x.w*x.d+x.n,x.d];
+function steps(A,B){
+  const s=[],a=imp(A),b=imp(B);
+  const conv=x=>x.n&&x.w?`${disp(x)} = (${x.w} × ${x.d} + ${x.n})/${x.d} = ${x.w*x.d+x.n}/${x.d}`:(!x.n?`${x.w} = ${x.w}/1`:null);
+  const cs=[conv(A),conv(B)].filter(Boolean);
+  if(cs.length)s.push(`Change to fractions: ${cs.join(' and ')}.`);
+  const pn=a[0]*b[0],pd=a[1]*b[1],g=gcd(pn,pd),r=[pn/g,pd/g];
+  s.push(`Multiply the tops and multiply the bottoms: ${a[0]}/${a[1]} × ${b[0]}/${b[1]} = (${a[0]} × ${b[0]})/(${a[1]} × ${b[1]}) = ${pn}/${pd}.`);
+  if(g>1)s.push(`Simplify: divide the top and the bottom by ${g} to get ${r[1]===1?r[0]:r[0]+'/'+r[1]}.`);
+  if(r[1]>1&&r[0]>r[1]){const w=Math.floor(r[0]/r[1]);s.push(`Change to a mixed number: ${r[0]} ÷ ${r[1]} = ${w} remainder ${r[0]-w*r[1]}, so ${r[0]}/${r[1]} = ${str(r)}.`)}
+  return {r,s};
+}
+function howOf(A,B,unit){const e=steps(A,B);return e.s.join(' ')+` Answer: ${str(e.r)}${unit?' '+unit:''}.`}
+/* pick 3 wrong options whose values differ from the right answer and from each other */
+function pick3(correctVal,cands){
+  const out=[],vals=[correctVal];
+  for(const c of cands){if(out.length===3)break;const v=pv(c);if(!isFinite(v)||v<=0)continue;if(vals.some(x=>Math.abs(x-v)<1e-9))continue;vals.push(v);out.push(c)}
+  if(out.length<3)throw new Error('not enough wrong options');
+  return out;
+}
+const BANK=[];
+function add(t,q){q.id=t+'-'+BANK.filter(b=>b.t===t).length;q.t=t;BANK.push(q)}
+
+// N1: fraction × fraction (some with an area model)
+[[2,9,5,6,1],[3,4,2,5,1],[5,8,4,7,1],[2,3,3,8,1],[7,10,5,6,0],[3,5,5,9,1],[4,9,3,4,1],[5,12,3,10,0],[1,6,4,5,1],[7,8,2,7,1]]
+.forEach(([a,b,c,d,m],i)=>{const A=o(0,a,b),B=o(0,c,d);
+  add('ff',{kind:'num',text:m?`The model shows ${a}/${b} × ${c}/${d}. Count the squares shaded by both fractions, then write the product in simplest form.`
+      :`Multiply. Write the product in simplest form: ${a}/${b} × ${c}/${d} = ?`,
+    fig:m?{type:'model',a,b,c,d}:undefined,note:m?'Purple squares are shaded by both fractions.':undefined,
+    ans:val(steps(A,B).r),unit:'',how:howOf(A,B)})});
+
+// N2: fraction × mixed number
+[[o(0,4,7),o(6,1,6)],[o(0,3,4),o(2,2,3)],[o(0,2,5),o(3,3,4)],[o(0,5,6),o(4,1,5)],[o(0,3,8),o(5,1,3)],[o(0,2,3),o(7,1,2)],[o(0,7,9),o(2,4,7)],[o(0,5,8),o(3,1,5)]]
+.forEach(([A,B],i)=>add('fw',{kind:'num',text:`${i%2?'Find the product in simplest form':'Multiply. Write the product in simplest form'}: ${disp(A)} × ${disp(B)} = ?`,
+  ans:val(steps(A,B).r),unit:'',how:howOf(A,B)}));
+
+// N3: mixed number × whole number
+[[o(2,5,8),9],[o(1,2,3),8],[o(3,1,4),6],[o(4,2,5),3],[o(2,5,6),4],[o(1,7,10),5],[o(5,1,2),7]]
+.forEach(([A,n],i)=>{const B=o(n,0,1);add('mw',{kind:'num',text:`${i%2?'Find the product in simplest form':'Multiply. Write the product in simplest form'}: ${disp(A)} × ${n} = ?`,
+  ans:val(steps(A,B).r),unit:'',how:howOf(A,B)})});
+
+// N4: mixed × mixed
+[[o(3,3,4),o(1,2,5)],[o(2,7,8),o(1,1,3)],[o(1,1,2),o(7,5,6)],[o(5,1,2),o(2,2,3)],[o(2,1,4),o(3,1,3)],[o(4,1,6),o(1,3,5)],[o(3,1,5),o(2,1,2)],[o(6,2,3),o(1,1,8)],[o(1,3,7),o(2,4,5)],[o(2,2,9),o(1,4,5)]]
+.forEach(([A,B],i)=>add('mm',{kind:'num',text:`${i%2?'Find the product in simplest form':'Multiply. Write the product in simplest form'}: ${disp(A)} × ${disp(B)} = ?`,
+  ans:val(steps(A,B).r),unit:'',how:howOf(A,B)}));
+
+// N5: area of a drawn rectangle
+[['a mirror',o(0,7,8),o(2,3,5),'ft','square feet'],['a mural painted on a school wall',o(5,1,2),o(2,2,3),'m','square meters'],['a Holi poster',o(1,3,4),o(2,1,2),'ft','square feet'],
+ ['a flower garden',o(6,1,2),o(3,1,3),'m','square meters'],['a window',o(0,3,4),o(1,3,5),'m','square meters'],['a tabletop',o(4,1,2),o(2,1,3),'ft','square feet'],
+ ['a rangoli mat',o(3,1,3),o(2,1,4),'ft','square feet'],['a tablet screen',o(5,1,4),o(6,2,3),'in.','square inches']]
+.forEach(([name,A,B,u,U],i)=>add('area',{kind:'num',text:`The diagram shows the dimensions of ${name}. What is the area?`,
+  fig:{type:'rect',top:`${disp(A)} ${u}`,side:`${disp(B)} ${u}`,color:i},ans:val(steps(A,B).r),unit:U,
+  how:`Area = length × width = ${disp(A)} × ${disp(B)}. `+howOf(A,B,U)}));
+
+// N6: a fraction OF an amount
+[[T=>`Kelly picked ${T} pounds of strawberries at a fruit farm.`,F=>`She gave ${F} of the strawberries to her grandma.`,'How many pounds of strawberries did Kelly give her grandma?',o(5,1,4),o(0,3,7),'pounds'],
+ [T=>`Owen made ${T} quarts of lemonade.`,F=>`He served ${F} of the lemonade to his friends.`,'How many quarts of lemonade did Owen serve?',o(3,3,5),o(0,5,9),'quarts'],
+ [T=>`Anika mixed ${T} cups of pink gulal powder for Holi.`,F=>`She used ${F} of the powder to decorate the gate.`,'How many cups of powder did she use on the gate?',o(3,3,4),o(0,2,5),'cups'],
+ [T=>`Dev's mom made ${T} liters of sweet thandai.`,F=>`The guests drank ${F} of it.`,'How many liters did the guests drink?',o(5,1,3),o(0,3,4),'liters'],
+ [T=>`Maya has ${T} yards of ribbon.`,F=>`She used ${F} of the ribbon to tie balloons.`,'How many yards of ribbon did she use?',o(2,5,8),o(0,4,7),'yards'],
+ [T=>`Ravi picked ${T} pounds of mangoes.`,F=>`He gave ${F} of the mangoes to his neighbor.`,'How many pounds of mangoes did he give away?',o(6,2,3),o(0,3,8),'pounds'],
+ [T=>`A bucket holds ${T} gallons of coloured water.`,F=>`Priya used ${F} of the water to fill water balloons.`,'How many gallons did she use?',o(7,1,2),o(0,2,3),'gallons']]
+.forEach(([s1,s2,ask,T,F,u])=>add('ofw',{kind:'num',text:`${s1(disp(T))} ${s2(disp(F))} ${ask}`,ans:val(steps(F,T).r),unit:u,
+  how:`"${disp(F)} of" means multiply: ${disp(F)} × ${disp(T)}. `+howOf(F,T,u)}));
+
+// N7: "times as far / long / much"
+[[A=>`George hiked ${A} miles through a forest on Friday.`,B=>`He hiked ${B} times as far on Sunday.`,'How many miles did George hike on Sunday?',o(3,1,8),o(1,3,5),'miles'],
+ [A=>`Ms. Garcia lives ${A} miles from her office.`,B=>`She lives ${B} times as far from her sister's apartment.`,"How many miles does Ms. Garcia live from her sister's apartment?",o(8,3,4),o(2,2,5),'miles'],
+ [A=>`It takes ${A} hours to fly from Chicago to New York City.`,B=>`It takes ${B} times longer to drive.`,'How many hours does it take to drive?',o(2,1,2),o(6,5,6),'hours'],
+ [A=>`Lila's kite string is ${A} meters long.`,B=>`Arjun's kite string is ${B} times as long.`,"How many meters long is Arjun's kite string?",o(8,1,4),o(1,3,5),'meters'],
+ [A=>`A small water squirter holds ${A} cups of water.`,B=>`A big one holds ${B} times as much.`,'How many cups does the big one hold?',o(1,1,4),o(3,1,2),'cups'],
+ [A=>`Sam ran ${A} kilometers.`,B=>`Nina ran ${B} times as far.`,'How many kilometers did Nina run?',o(3,1,3),o(2,1,4),'kilometers']]
+.forEach(([s1,s2,ask,A,B,u])=>add('times',{kind:'num',text:`${s1(disp(A))} ${s2(disp(B))} ${ask}`,ans:val(steps(A,B).r),unit:u,
+  how:`"Times as" means multiply: ${disp(A)} × ${disp(B)}. `+howOf(A,B,u)}));
+
+// N8: the same amount for each of several things
+[[(A,n)=>`Terrence gave ${A} cups of water to each of his ${n} plants. How many cups of water did he give to all of his plants?`,o(1,3,4),6,'cups'],
+ [(A,n)=>`Each gujiya sweet needs ${A} spoonfuls of filling. How many spoonfuls are needed for ${n} gujiyas?`,o(2,3,4),6,'spoonfuls'],
+ [(A,n)=>`Each packet of colour powder weighs ${A} pounds. How many pounds do ${n} packets weigh?`,o(1,3,8),4,'pounds'],
+ [(A,n)=>`Each lap around the park is ${A} kilometers. How many kilometers are ${n} laps?`,o(2,1,5),8,'kilometers']]
+.forEach(([tx,A,n,u])=>{const B=o(n,0,1);add('each',{kind:'num',text:tx(disp(A),n),ans:val(steps(A,B).r),unit:u,
+  how:`The same amount ${n} times means multiply: ${disp(A)} × ${n}. `+howOf(A,B,u)})});
+
+// M1: area of a rectangle with fraction sides (pick one)
+[[2,9,5,6],[3,4,5,8],[2,5,7,9],[5,6,3,10],[4,7,3,8]]
+.forEach(([a,b,c,d],i)=>{const A=o(0,a,b),B=o(0,c,d),e=steps(A,B);
+  add('mcff',{kind:'mc',text:'What is the area of the rectangle in square units?',fig:{type:'rect',top:`${c}/${d}`,side:`${a}/${b}`,color:i+2},
+    correct:str(e.r),wrong:pick3(val(e.r),[str([a+c,b+d]),str([a*d,b*c]),str([a+c,b*d]),str([a*c,b+d]),str([a*c+1,b*d])]),
+    how:`Area = ${a}/${b} × ${c}/${d}. `+howOf(A,B,'square units')})});
+
+// M2: area with mixed-number sides (pick one)
+[['rug',o(6,1,2),o(4,2,3)],['garden',o(3,1,3),o(5,1,4)],['banner',o(7,1,5),o(2,1,2)],['stage',o(4,3,4),o(2,2,5)],['play mat',o(8,1,6),o(3,3,7)]]
+.forEach(([name,A,B])=>{const e=steps(A,B),a=imp(A),b=imp(B);
+  add('mcmm',{kind:'mc',text:`A rectangular ${name} measures ${disp(A)} feet long and ${disp(B)} feet wide. What is the area of the ${name} in square feet?`,
+    correct:str(e.r),wrong:pick3(val(e.r),[str([A.w*B.w*A.d*B.d+A.n*B.n,A.d*B.d]),str([a[0]*b[1]+b[0]*a[1],a[1]*b[1]]),String(A.w*B.w),str([e.r[0]+e.r[1],e.r[1]])]),
+    how:`Area = ${disp(A)} × ${disp(B)}. Do not multiply the whole numbers and the fractions separately. `+howOf(A,B,'square feet')})});
+
+// M3: fraction of an amount (pick one)
+[[T=>`Kelly picked ${T} pounds of strawberries.`,F=>`She gave ${F} of the strawberries to her grandma.`,'How many pounds did she give her grandma?',o(4,1,2),o(0,3,5)],
+ [T=>`A jug holds ${T} liters of mango juice.`,F=>`The family drank ${F} of the juice.`,'How many liters did they drink?',o(2,1,4),o(0,2,3)],
+ [T=>`Neha bought ${T} meters of cloth.`,F=>`She used ${F} of the cloth for a costume.`,'How many meters did she use?',o(3,1,3),o(0,3,4)],
+ [T=>`A trail is ${T} miles long.`,F=>`Omar walked ${F} of the trail.`,'How many miles did he walk?',o(5,1,2),o(0,3,8)],
+ [T=>`A bag holds ${T} pounds of rice.`,F=>`Grandpa cooked ${F} of the rice.`,'How many pounds did he cook?',o(6,1,4),o(0,2,5)]]
+.forEach(([s1,s2,ask,T,F])=>{const e=steps(F,T),t=imp(T);
+  add('mcword',{kind:'mc',text:`${s1(disp(T))} ${s2(disp(F))} ${ask}`,correct:str(e.r),
+    wrong:pick3(val(e.r),[str([t[0]*(F.d-F.n),t[1]*F.d]),str([t[0]*F.d-F.n*t[1],t[1]*F.d]),str([t[0]*F.d+F.n*t[1],t[1]*F.d]),str([T.w*F.n,F.d])]),
+    how:`"${disp(F)} of" means multiply: ${disp(F)} × ${disp(T)}. `+howOf(F,T)})});
+
+// M4: which equation models the story?
+[[A=>`George hiked ${A} miles on Friday.`,B=>`He hiked ${B} times as far on Sunday.`,'how many miles George hiked on Sunday',o(2,7,8),o(1,1,3),'imp'],
+ [A=>`Ms. Garcia lives ${A} miles from her office.`,B=>`She lives ${B} times as far from her sister.`,'how many miles she lives from her sister',o(9,3,4),o(2,4,5),'mix'],
+ [A=>`A recipe uses ${A} cups of flour.`,B=>`Asha makes ${B} times the recipe.`,'how many cups of flour Asha needs',o(1,3,4),o(2,1,2),'imp'],
+ [A=>`A puppy weighed ${A} pounds.`,B=>`Now it weighs ${B} times as much.`,'how many pounds the puppy weighs now',o(3,1,5),o(2,2,3),'mix'],
+ [A=>`Each bucket holds ${A} gallons of coloured water.`,B=>`Rohan fills ${B} buckets.`,'how many gallons Rohan uses',o(2,1,4),o(3,1,3),'imp']]
+.forEach(([s1,s2,what,A,B,style])=>{const a=imp(A),b=imp(B),P=[a[0]*b[0],a[1]*b[1]];
+  const eqI=`${a[0]}/${a[1]} × ${b[0]}/${b[1]} = ${P[0]}/${P[1]}`,eqM=`${disp(A)} × ${disp(B)} = ${str(P)}`;
+  const badP=`${a[0]}/${a[1]} × ${b[0]}/${b[1]} = ${P[0]>20?P[0]-10:P[0]+10}/${P[1]}`;
+  const sep=`${disp(A)} × ${disp(B)} = ${A.w*B.w} ${A.n*B.n}/${A.d*B.d}`;
+  const plus=`${disp(A)} + ${disp(B)} = ${str([a[0]*b[1]+b[0]*a[1],a[1]*b[1]])}`;
+  const conv=`${A.w+A.n}/${A.d} × ${B.w+B.n}/${B.d} = ${(A.w+A.n)*(B.w+B.n)}/${A.d*B.d}`;
+  add('eq',{kind:'mc',text:`${s1(disp(A))} ${s2(disp(B))} Which equation correctly shows ${what}?`,
+    correct:style==='imp'?eqI:eqM,wrong:style==='imp'?[badP,sep,plus]:[sep,conv,plus],
+    how:`"Times" means multiply ${disp(A)} × ${disp(B)}. `+steps(A,B).s.join(' ')+` The correct equation is ${style==='imp'?eqI:eqM}.`})});
+
+// M5: mixed number -> improper fraction
+[o(2,7,8),o(4,1,4),o(9,3,4),o(5,2,7),o(3,5,6)]
+.forEach(A=>{const N=A.w*A.d+A.n,c=`${N}/${A.d}`;
+  add('imp',{kind:'mc',text:`Which fraction is equal to ${disp(A)}?`,correct:c,
+    wrong:pick3(N/A.d,[`${A.w*10+A.n}/${A.d}`,`${A.w+A.n}/${A.d}`,`${A.w*A.n+A.d}/${A.d}`,`${A.w*A.d}/${A.d}`,`${N+1}/${A.d}`]),
+    how:`Multiply the whole number by the bottom number, then add the top number: (${A.w} × ${A.d} + ${A.n})/${A.d} = ${c}. So ${disp(A)} = ${c}.`})});
+
+// M6: improper fraction -> mixed number in simplest form
+[[546,20],[92,24],[189,12],[74,8],[130,25]]
+.forEach(([n,d])=>{const w=Math.floor(n/d),m=n-w*d,g=gcd(m,d),c=str([n,d]);
+  add('tomix',{kind:'mc',text:`Write ${n}/${d} as a mixed number in simplest form.`,correct:c,
+    wrong:[raw([n,d]),`${w} ${m/g}/${d}`,`${w+1} ${m/g}/${d/g}`],
+    how:`${n} ÷ ${d} = ${w} remainder ${m}, so ${n}/${d} = ${raw([n,d])}. That is not finished yet: simplify ${m}/${d} by dividing the top and the bottom by ${g} to get ${m/g}/${d/g}. Answer: ${c}.`})});
+
+// M7: simplest form
+[[24,36],[18,48],[20,60],[16,40],[45,60]]
+.forEach(([n,d])=>{const g=gcd(n,d),p=[2,3,5,7].find(x=>g%x===0),q=g/p,c=`${n/g}/${d/g}`;
+  add('simp',{kind:'mc',text:`Which fraction shows ${n}/${d} in simplest form?`,correct:c,
+    wrong:[`${n/p}/${d/p}`,`${n/q}/${d/q}`,`${n/g}/${d}`],
+    how:`Find the biggest number that divides both ${n} and ${d}. It is ${g}. Divide the top and the bottom by ${g}: ${n}/${d} = ${c}. Nothing bigger than 1 divides both numbers now, so the simplest form is ${c}.`})});
+
+// M8: bigger or smaller? (no multiplying needed)
+[[o(0,3,5),o(4,1,2)],[o(1,1,3),o(2,7,8)],[o(0,7,8),o(2,3,5)],[o(2,4,5),o(9,3,4)],[o(0,4,9),o(4,1,4)]]
+.forEach(([F,X])=>{const less=F.w===0,c=`${less?'Less':'Greater'} than ${disp(X)}`;
+  add('est',{kind:'mc',text:`Without multiplying, decide: the product ${disp(F)} × ${disp(X)} is…`,correct:c,
+    wrong:[`${less?'Greater':'Less'} than ${disp(X)}`,`Equal to ${disp(X)}`,`Equal to ${disp(F)}`],
+    how:`${disp(F)} is ${less?'less':'greater'} than 1. Multiplying a number by something ${less?'less':'greater'} than 1 makes it ${less?'smaller':'bigger'}. Check: ${disp(F)} × ${disp(X)} = ${str(steps(F,X).r)}. So the product is ${c}.`})});
+
+/* @@BANK-END@@ */
+/* ---------------- pick 20, balance answer letters ---------------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function maxRun(a){let m=1,c=1;for(let i=1;i<a.length;i++){c=a[i]===a[i-1]?c+1:1;m=Math.max(m,c)}return m}
+function balancedPositions(n){const base=[];for(let i=0;i<n;i++)base.push(i%4);let p;do{p=shuffle(base)}while(maxRun(p)>2);return p}
+function pickFrom(pool,n,avoid){
+  const fresh=shuffle(pool.filter(q=>!avoid.has(q.id))),old=shuffle(pool.filter(q=>avoid.has(q.id)));
+  const out=[],per={};
+  for(const q of [...fresh,...old]){if(out.length>=n)break;if((per[q.t]||0)>=2)continue;per[q.t]=(per[q.t]||0)+1;out.push(q)}
+  return out;
+}
+function newSet(prevIds){
+  const avoid=new Set(prevIds||[]);
+  const chosen=shuffle([...pickFrom(BANK.filter(q=>q.kind==='mc'),8,avoid),...pickFrom(BANK.filter(q=>q.kind==='num'),12,avoid)]);
+  const mcs=chosen.filter(q=>q.kind==='mc'),pos=balancedPositions(mcs.length);
+  return chosen.map(q=>{
+    if(q.kind!=='mc')return {id:q.id};
+    const i=mcs.indexOf(q),others=shuffle(q.wrong),choices=[];let k=0;
+    for(let c=0;c<4;c++)choices.push(c===pos[i]?q.correct:others[k++]);
+    return {id:q.id,choices,correctIndex:pos[i]};
+  });
+}
+const BYID=Object.fromEntries(BANK.map(q=>[q.id,q]));
+function materialize(set){return set.map(s=>Object.assign({},BYID[s.id],s))}
+
+/* @@SELECT-END@@ */
+/* ---------------- saved progress ---------------- */
+const STORE='holiFractionFest.v1'; /* @@TOPIC: give every new app its own storage key */
+function loadState(){try{return JSON.parse(localStorage.getItem(STORE))||{}}catch(e){return {}}}
+let S=loadState();
+function saveState(){try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
+
+/* ---------------- quiz flow (round 1 + second chance) ---------------- */
+const $=id=>document.getElementById(id);
+let QUESTIONS=[],answers=[],answers2=[],cur=0,cur2=0,player=S.player||'';
+const blank=a=>a===null||a===undefined||a==='';
+const half=x=>{const w=Math.floor(x),h=x-w>0.01;return h?(w?`${w}½`:'½'):`${w}`};
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);musicFor(id)}
+function isRetry(){return S.phase==='retry'}
+function idxList(){return isRetry()?S.retryIdx:QUESTIONS.map((_,i)=>i)}
+function arr(){return isRetry()?answers2:answers}
+function pos(){return isRetry()?cur2:cur}
+function setPos(v){if(isRetry())cur2=v;else cur=v}
+function renderHome(){
+  $('playerName').value=player;
+  const h=(S.history||[]).slice(-5);
+  $('history').innerHTML=h.length?`Your last ${h.length===1?'score':h.length+' scores'}: ${h.map(x=>`<b>${half(x.n)}/20</b>`).join(', ')}`:'';
+}
+$('startBtn').onclick=()=>{
+  player=$('playerName').value.trim();
+  const set=newSet(S.lastIds);
+  S={player,history:S.history||[],lastIds:set.map(s=>s.id),phase:'quiz',set,answers:new Array(set.length).fill(null),cur:0};
+  QUESTIONS=materialize(set);answers=S.answers;answers2=[];cur=0;cur2=0;saveState();
+  show('quiz');renderQ();
+};
+$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')$('startBtn').click()});
+function saveQuiz(){
+  if(S.phase==='quiz'){S.answers=answers;S.cur=cur;saveState()}
+  else if(S.phase==='retry'){S.answers2=answers2;S.cur2=cur2;saveState()}
+}
+const LET='ABCD';
+function answerText(q,a){if(blank(a))return 'No answer';return q.kind==='mc'?`${LET[a]}. ${pf(q.choices[a])}`:`${pf(esc(a))} ${q.unit}`}
+function renderPearls(){
+  const L=idxList(),A=arr(),k=pos();
+  $('pearls').innerHTML=L.map((i,j)=>`<button class="pearl ${!blank(A[i])?'done':''} ${j===k?'cur':''}" data-j="${j}" aria-label="Question ${i+1}">${i+1}</button>`).join('');
+  $('pearls').querySelectorAll('.pearl').forEach(b=>b.onclick=()=>{saveNum();setPos(+b.dataset.j);renderQ()});
+}
+function saveNum(){const inp=$('numIn');if(inp){const L=idxList();arr()[L[pos()]]=inp.value.trim()===''?null:inp.value.trim()}}
+function renderQ(){
+  const L=idxList(),k=pos(),i=L[k],q=QUESTIONS[i],A=arr(),retry=isRetry();saveQuiz();
+  let body=`<div class="qhead"><span class="qnum">${retry?`Second chance ${k+1} of ${L.length} <span class="qsub">(question ${i+1})</span>`:`Question ${k+1} of ${L.length}`}</span><span class="qtype">${q.kind==='mc'?'Pick one answer':'Type your answer'}</span></div>`;
+  if(retry)body+=`<div class="firsttry">Your first answer, <b>${answerText(q,answers[i])}</b>, was not quite right. Get it right now for ½ point.</div>`;
+  body+=`<div class="qtext">${pf(q.text)}</div>`;
+  if(q.fig)body+=`<div class="figure">${figure(q.fig)}</div>`;
+  if(q.note)body+=`<div class="note">${q.note}</div>`;
+  if(q.kind==='mc'){
+    body+=`<div class="choices">${q.choices.map((c,j)=>{const struck=retry&&answers[i]===j;
+      return `<button class="choice ${A[i]===j?'sel':''} ${struck?'struck':''}" data-i="${j}" ${struck?'disabled aria-disabled="true"':''}><span class="let">${LET[j]}</span><span>${pf(c)}</span></button>`}).join('')}</div>`;
+  }else{
+    body+=`<div class="numrow"><input id="numIn" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" value="${esc(A[i]??'')}" placeholder="like 2 7/10"><span class="prev" id="numPrev"></span><span class="unit">${q.unit}</span></div><p class="hintline">Type a fraction like <b>5/27</b>, or a mixed number with a space, like <b>2 7/10</b>. Use simplest form.</p>`;
+  }
+  const done=L.filter(j=>!blank(A[j])).length;
+  const label=retry?'Check my second chance':'Check my answers';
+  body+=`<div class="navrow">
+    <button class="btn alt" id="prevBtn" ${k===0?'disabled':''}>Back</button>
+    ${k<L.length-1?`<button class="btn sea" id="nextBtn">Next</button>`:''}
+    ${k===L.length-1||done===L.length?`<button class="btn" id="finishBtn" ${done<L.length?'disabled':''}>${label} (${done}/${L.length} done)</button>`:''}
+  </div>
+  <p id="missingMsg" class="note" style="margin-top:12px;${(k===L.length-1&&done<L.length)?'':'display:none'}">${missingText()}</p>`;
+  $('qcard').innerHTML=body;
+  renderPearls();
+  if(q.kind==='mc'){
+    $('qcard').querySelectorAll('.choice:not(.struck)').forEach(b=>b.onclick=()=>{A[i]=+b.dataset.i;renderQ()});
+  }else{
+    const inp=$('numIn');inp.focus();showPrev();
+    inp.addEventListener('input',()=>{showPrev();saveNum();saveQuiz();renderPearls();refreshFinish()});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){if($('nextBtn'))$('nextBtn').click();else if(!$('finishBtn').disabled)$('finishBtn').click()}});
+  }
+  $('prevBtn').onclick=()=>{saveNum();setPos(k-1);renderQ()};
+  if($('nextBtn'))$('nextBtn').onclick=()=>{saveNum();setPos(k+1);renderQ()};
+  if($('finishBtn'))$('finishBtn').onclick=()=>{
+    saveNum();
+    if(L.some(j=>blank(A[j])))return;
+    if(retry)finalGrade();else firstGrade();
+  };
+}
+function missingList(){const A=arr();return idxList().filter(j=>blank(A[j])).map(j=>j+1)}
+function missingText(){const m=missingList();return m.length?`Answer every question to check. Still to do: ${m.join(', ')} (tap a colour dot to jump there).`:''}
+function refreshFinish(){
+  const L=idxList(),done=L.length-missingList().length,f=$('finishBtn'),msg=$('missingMsg');
+  const label=isRetry()?'Check my second chance':'Check my answers';
+  if(f){f.disabled=done<L.length;f.textContent=`${label} (${done}/${L.length} done)`}
+  if(msg){msg.textContent=missingText();msg.style.display=(f&&done<L.length)?'':'none'}
+  if(!f&&done===L.length)renderQ();
+}
+function parseNum(s){if(s===null||s===undefined)return NaN;const t=String(s).replace(/,/g,'').trim();if(t==='')return NaN;
+  let m=t.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);if(m)return +m[3]?+m[1]+m[2]/m[3]:NaN;
+  m=t.match(/^(\d+)\s*\/\s*(\d+)$/);if(m)return +m[2]?m[1]/m[2]:NaN;
+  return /^\d*\.?\d+$/.test(t)?Number(t):NaN}
+function tidy(s){return String(s??'').trim().replace(/\s*\/\s*/,'/').replace(/\s+/g,' ')}
+function isSimplest(s){const t=tidy(s);let m=t.match(/^(\d+) (\d+)\/(\d+)$/);if(m)return +m[2]<+m[3]&&gcd(+m[2],+m[3])===1;
+  m=t.match(/^(\d+)\/(\d+)$/);if(m)return +m[1]<+m[2]&&gcd(+m[1],+m[2])===1;return /^\d+$/.test(t)}
+function showPrev(){const i=$('numIn'),p=$('numPrev');if(!i||!p)return;const v=tidy(i.value);p.innerHTML=/\//.test(v)&&isFinite(parseNum(v))?'= '+pf(esc(v)):''}
+function isRight(q,a){return q.kind==='mc'?a===q.correctIndex:Math.abs(parseNum(a)-q.ans)<1e-9}
+function firstGrade(){
+  S.answers=answers;
+  const wrong=QUESTIONS.map((q,i)=>isRight(q,answers[i])?-1:i).filter(i=>i>=0);
+  if(!wrong.length){S.retryIdx=[];answers2=[];finalGrade();return}
+  S.phase='review1';S.retryIdx=wrong;answers2=new Array(QUESTIONS.length).fill(null);S.answers2=answers2;cur2=0;S.cur2=0;
+  saveState();renderReview1();show('results');
+}
+function renderReview1(){
+  const L=S.retryIdx,first=QUESTIONS.length-L.length;
+  $('filterRow').style.display='none';
+  $('scorebox').innerHTML=`<h2>Round 1 done${player?', '+esc(player):''}!</h2>
+    <div class="bigscore">${first}<small> / ${QUESTIONS.length}</small></div>
+    <p style="margin:.3em 0">right on the first try. That's <b>${first} minute${first===1?'':'s'}</b> of game time so far.</p>
+    <div class="reward">✨ <b>Second chance!</b> Fix the ${L.length} you missed. Each one you get right adds <b>½ point</b> and <b>½ minute</b>.<br>
+      <span style="font-size:1rem">Fix them all and you'll have ${half(first+L.length/2)} minutes.</span></div><br>
+    <button class="btn" id="retryStart">Start my second chance</button>`;
+  $('review').innerHTML=`<div class="card"><h3 style="margin-top:0">Questions to fix</h3><div class="tofix">${L.map(i=>`<span class="pearl wrongp">${i+1}</span>`).join('')}</div>
+    <p style="font-size:1rem;color:#5A7086;margin-bottom:0">The right answers and explanations will appear after your second chance.</p></div>`;
+  $('retryStart').onclick=()=>{S.phase='retry';cur2=0;saveState();show('quiz');renderQ()};
+}
+function statuses(){
+  const R=S.retryIdx||[];
+  return QUESTIONS.map((q,i)=>isRight(q,answers[i])?'first':(R.includes(i)&&isRight(q,answers2[i]))?'second':'wrong');
+}
+function finalGrade(){
+  S.answers2=answers2;
+  const st=statuses(),first=st.filter(x=>x==='first').length,second=st.filter(x=>x==='second').length;
+  const points=first+second/2,minutes=points;
+  S.phase='results';S.result={points,first,second,minutes};
+  S.game={remaining:minutes*60000,level:1,score:0,pearls:0,hearts:3,friendsMet:{},over:minutes<=0,started:false};
+  S.history=[...(S.history||[]),{n:points,date:new Date().toISOString().slice(0,10)}].slice(-20);
+  saveState();renderResults();show('results');
+}
+function mmss(ms){const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return `${m}:${String(s).padStart(2,'0')}`}
+function renderResults(){
+  const st=statuses(),first=st.filter(x=>x==='first').length,second=st.filter(x=>x==='second').length;
+  const points=first+second/2,pct=points/QUESTIONS.length,minutes=S.result.minutes,g=S.game||{};
+  $('filterRow').style.display='';
+  const starCount=pct>=.95?5:pct>=.85?4:pct>=.7?3:pct>=.5?2:pct>0?1:0;
+  const cheer=pct===1?'Perfect score! Every single one!':pct>=.85?'Fantastic work!':pct>=.7?'Great job! A few to learn from below.':pct>=.5?'Good effort! Look at the red ones to learn the trick.':'Keep practicing. The explanations below show how each one works.';
+  const mins=`${half(minutes)} minute${minutes===1?'':'s'}`;
+  let gameLine;
+  if(minutes<=0)gameLine='';
+  else if(g.over)gameLine=`<div class="reward">🎨 You used all ${mins} of game time. Try a new set of questions to earn more!</div><br>`;
+  else if(g.started)gameLine=`<div class="reward">🎨 <b>${mmss(g.remaining)}</b> of game time left (level ${g.level})</div><br><button class="btn" id="playBtn">Continue the game</button>`;
+  else gameLine=`<div class="reward">🎨 You earned <b>${mins}</b> of Holi colour battles</div><br><button class="btn" id="playBtn">Play the Holi game</button>`;
+  const breakdown=(S.retryIdx||[]).length?`<p class="breakdown"><span class="bd b1">✓ ${first} on the first try (1 point each)</span><span class="bd b2">✓ ${second} fixed on the second try (½ point each)</span>${st.length-first-second?`<span class="bd b3">✗ ${st.length-first-second} still to learn</span>`:''}</p>`:'';
+  $('scorebox').innerHTML=`<h2>${player?esc(player)+', here':'Here'} are your results</h2>
+    <div class="bigscore">${half(points)}<small> / ${QUESTIONS.length}</small></div>
+    <div class="stars" aria-label="${starCount} of 5 stars">${'⭐'.repeat(starCount)}${'<span style="opacity:.25">⭐</span>'.repeat(5-starCount)}</div>
+    ${breakdown}
+    <p style="margin:.2em 0">${Math.round(pct*100)}%. ${cheer}</p>
+    ${gameLine}
+    <button class="btn alt" id="retryBtn">Try a new set of questions</button>`;
+  $('review').innerHTML=QUESTIONS.map((q,i)=>{
+    const s=st[i],retried=(S.retryIdx||[]).includes(i);
+    const tag=s==='first'?'✓ Correct':s==='second'?'✓ Fixed on 2nd try (+½)':'✗ Not quite';
+    let chips=`<span class="chip mine ${s==='first'?'ok':''}">${retried?'First answer':'Your answer'}: ${answerText(q,answers[i])}</span>`;
+    if(retried)chips+=`<span class="chip mine ${s==='second'?'ok':''}">Second try: ${answerText(q,answers2[i])}</span>`;
+    if(s==='wrong')chips+=`<span class="chip right">Correct answer: ${q.kind==='mc'?`${LET[q.correctIndex]}. ${pf(q.choices[q.correctIndex])}`:`${pf(fmt(q.ans))} ${q.unit}`}</span>`;
+    if(q.kind==='num'&&s!=='wrong'&&!isSimplest(s==='first'?answers[i]:answers2[i]))chips+=`<span class="chip tip">✨ Right! The finished answer in simplest form is ${pf(fmt(q.ans))}</span>`;
+    return `<div class="rv ${s==='first'?'':s==='second'?'fixed':'wrong'}" data-ok="${s==='first'}">
+      <h3><span class="tag">${tag}</span> Question ${i+1}</h3>
+      <p>${pf(q.text)}</p>
+      ${q.fig?`<div class="figure">${figure(q.fig)}</div>`:''}${q.note?`<div class="note">${q.note}</div>`:''}
+      <div class="ans">${chips}</div>
+      <div class="how"><b>How it works:</b> ${pf(q.how)}</div>
+    </div>`}).join('');
+  if($('playBtn'))$('playBtn').onclick=()=>{S.phase='game';saveState();show('game');startGame(S.game)};
+  $('retryBtn').onclick=()=>{
+    if(S.game&&S.game.started&&!S.game.over&&!confirm(`You still have ${mmss(S.game.remaining)} of game time. Start new questions and give it up?`))return;
+    S={player,history:S.history,lastIds:S.lastIds,phase:'home'};saveState();renderHome();show('home')};
+}
+function routePhase(){
+  if((S.phase==='quiz'||S.phase==='retry')&&QUESTIONS.length){show('quiz');renderQ()}
+  else if(S.phase==='review1'&&QUESTIONS.length){renderReview1();show('results')}
+  else if(S.phase==='results'&&S.result&&QUESTIONS.length){renderResults();show('results')}
+  else{S.phase='home';saveState();renderHome();show('home')}
+}
+function backToResults(){
+  if(S.bonus){const b=S.bonus;delete S.bonus;S.game=b.earnedGame;S.phase=b.prevPhase;saveState();routePhase();return}
+  S.phase='results';saveState();routePhase()}
+$('showWrong').onclick=()=>document.querySelectorAll('.rv').forEach(r=>r.style.display=r.dataset.ok==='true'?'none':'');
+$('showAll').onclick=()=>document.querySelectorAll('.rv').forEach(r=>r.style.display='');
+
+/* ---------------- secret parent unlock: Ctrl + Alt + M (Ctrl + Option + M on a Mac) ---------------- */
+function askMinutes(msg){
+  const v=prompt(msg,'20');if(v===null)return 0;
+  const m=Math.round(parseFloat(v));return isFinite(m)&&m>0?Math.min(m,120):0;
+}
+function secretUnlock(){
+  if(S.phase==='game'&&typeof G!=='undefined'&&G&&!G.over){
+    const m=askMinutes('Parent unlock: how many minutes to add to this game?');if(!m)return;
+    G.total+=m*60000;saveGame();G.msg={text:'Bonus time!',sub:`+${m} minute${m===1?'':'s'}`,time:140};return;
+  }
+  const m=askMinutes('Parent unlock: how many minutes of game time? (1 to 120)');if(!m)return;
+  if(S.phase==='quiz'||S.phase==='retry'){saveNum();saveQuiz()}
+  S.bonus={prevPhase:S.phase||'home',earnedGame:S.game||null};
+  S.phase='game';S.game={remaining:m*60000,level:1,score:0,pearls:0,hearts:3,friendsMet:{},over:false,started:true};
+  saveState();show('game');startGame(S.game);
+}
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.altKey&&e.code==='KeyM'){e.preventDefault();e.stopImmediatePropagation();secretUnlock()}},true);
+(function(){let taps=[];$('secretShell').addEventListener('click',()=>{const now=Date.now();taps=taps.filter(t=>now-t<3000);taps.push(now);if(taps.length>=5){taps=[];secretUnlock()}})})();
+$('showWrong').onclick=()=>document.querySelectorAll('.rv').forEach(r=>r.style.display=r.dataset.ok==='true'?'none':'');
+$('showAll').onclick=()=>document.querySelectorAll('.rv').forEach(r=>r.style.display='');
+
+
+/* ======================================================
+   LEARN THE TRICKS: five small interactive lessons
+   ====================================================== */
+const LS={tab:0,a:2,b:3,c:3,d:4,w:2,n:3,dd:4,ex:0,step:1,sn:92,sd:24,slog:'Tap a number that divides BOTH the top and the bottom.',f:1};
+const LTABS=['① Fraction × fraction','② Mixed → fraction','③ Step by step','④ Simplest form','⑤ Word clues'];
+const LEX=[[o(2,7,8),o(1,1,3)],[o(0,4,7),o(6,1,6)],[o(2,5,8),o(9,0,1)],[o(3,3,4),o(1,2,5)],[o(9,3,4),o(2,4,5)],[o(5,1,4),o(8,2,7)]];
+const LSIMP=[[92,24],[10,54],[546,20],[148,42],[36,60],[45,75],[84,126],[70,98]];
+const LFAC=[[1,4],[1,2],[3,4],[1,1],[5,4],[3,2],[2,1]];
+const STEPCOL=['#FF3D8B','#F29D00','#1E9BFF','#1FAF6B','#8E5BE8'];
+function stepper(k,label){return `<span class="stp"><b>${label}</b><button data-k="${k}" data-d="-1" aria-label="${label} less">−</button><output>${LS[k]}</output><button data-k="${k}" data-d="1" aria-label="${label} more">+</button></span>`}
+function renderLearn(){
+  $('ltabs').innerHTML=LTABS.map((t,i)=>`<button class="tab ${i===LS.tab?'on':''}" data-t="${i}">${t}</button>`).join('');
+  $('ltabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{LS.tab=+b.dataset.t;sfx.tap();renderLearn()});
+  let h='';
+  if(LS.tab===0){
+    LS.b=Math.max(2,Math.min(8,LS.b));LS.d=Math.max(2,Math.min(8,LS.d));LS.a=Math.max(1,Math.min(LS.b,LS.a));LS.c=Math.max(1,Math.min(LS.d,LS.c));
+    const {a,b,c,d}=LS,p=[a*c,b*d],s=str(p);
+    h=`<p>To multiply two fractions, <b>multiply the tops</b> and <b>multiply the bottoms</b>. The picture shows why: the pink columns are ${pf(a+'/'+b)} of the square, the blue rows are ${pf(c+'/'+d)}, and the <b style="color:#8E5BE8">purple</b> squares are in both. Change the numbers and watch.</p>
+      <div class="steppers">${stepper('a','Pink top')}${stepper('b','Pink bottom')}${stepper('c','Blue top')}${stepper('d','Blue bottom')}</div>
+      <div class="figure">${figure({type:'model',a,b,c,d})}</div>
+      <div class="eq">${pf(`${a}/${b} × ${c}/${d}`)} = <span class="fr"><span>${a} × ${c}</span><span>${b} × ${d}</span></span> = ${pf(`${p[0]}/${p[1]}`)}${s!==`${p[0]}/${p[1]}`?' = '+pf(s):''}</div>
+      <p class="center">Purple squares: <b>${a*c}</b>. All the small squares: <b>${b*d}</b>.</p>`;
+  }else if(LS.tab===1){
+    LS.w=Math.max(1,Math.min(5,LS.w));LS.dd=Math.max(2,Math.min(8,LS.dd));LS.n=Math.max(1,Math.min(LS.dd-1,LS.n));
+    const {w,n,dd}=LS;
+    h=`<p>A mixed number like ${pf(`${w} ${n}/${dd}`)} has a whole part and a fraction part. Before you multiply, cut every whole into slices and count <b>all</b> the slices.</p>
+      <div class="steppers">${stepper('w','Wholes')}${stepper('n','Top')}${stepper('dd','Bottom')}</div>
+      <div class="figure">${figure({type:'pies',w,n,d:dd})}</div>
+      <p class="center">${w} whole${w>1?'s':''} × ${dd} slices = <b>${w*dd}</b> slices, plus <b>${n}</b> more = <b>${w*dd+n}</b> slices. Each slice is ${pf('1/'+dd)}.</p>
+      <div class="eq">${pf(`${w} ${n}/${dd}`)} = <span class="fr"><span>${w} × ${dd} + ${n}</span><span>${dd}</span></span> = ${pf(`${w*dd+n}/${dd}`)}</div>`;
+  }else if(LS.tab===2){
+    const [A,B]=LEX[LS.ex%LEX.length],e=steps(A,B),all=[...e.s,`Answer: ${str(e.r)}`];LS.step=Math.min(LS.step,all.length);
+    h=`<p>Every mixed-number problem uses the same steps. Tap <b>Next step</b> to see them one at a time.</p>
+      <div class="eq">${pf(`${disp(A)} × ${disp(B)}`)} = ?</div>
+      ${all.slice(0,LS.step).map((s,i)=>`<div class="lstep ${i===all.length-1?'fin':''}"><i style="background:${STEPCOL[i%5]}">${i===all.length-1?'✓':i+1}</i><span>${pf(s)}</span></div>`).join('')}
+      <div class="divs" style="margin-top:14px">${LS.step<all.length?`<button id="lNextStep" style="background:#FF2E88">Next step</button>`:''}<button id="lNewEx" style="background:#7A1FA2">Try another example</button></div>
+      ${LS.step===all.length?`<p class="center" style="color:#6B5A7D">Shortcut for later: if a top and a bottom share a factor, you can divide both by it <b>before</b> you multiply. The numbers stay small.</p>`:''}`;
+  }else if(LS.tab===3){
+    const g=gcd(LS.sn,LS.sd),done=g===1,w=Math.floor(LS.sn/LS.sd);
+    h=`<p>An answer is in <b>simplest form</b> when no number bigger than 1 divides both the top and the bottom. For example ${pf('27 6/20')} is correct, but ${pf('27 3/10')} is the finished answer.</p>
+      <div class="eq" style="font-size:2.3rem">${pf(`${LS.sn}/${LS.sd}`)}${done&&w&&LS.sd>1?' = '+pf(raw([LS.sn,LS.sd])):''}</div>
+      <div class="divs">${[2,3,5,7].map((x,i)=>`<button data-div="${x}" style="background:${STEPCOL[i]}" ${done?'disabled':''}>÷ ${x}</button>`).join('')}<button id="lNewFrac" style="background:#7A1FA2">New fraction</button></div>
+      <p class="center" style="min-height:2.4em">${done?'🎉 <b>Simplest form!</b> Nothing bigger than 1 divides both numbers.':LS.slog}</p>`;
+  }else{
+    LS.f=Math.max(0,Math.min(LFAC.length-1,LS.f));
+    const F=LFAC[LS.f],P=[9*F[0],2*F[1]],pv2=val(P),fs=str(F);
+    h=`<p>Word problems hide the × sign. Look for these clues:</p>
+      <div class="clues">
+        <div class="clue" style="background:#FFE4F0"><b>"of"</b><br>${pf('3/5')} <b>of</b> the strawberries means ${pf('3/5')} × the strawberries.</div>
+        <div class="clue" style="background:#FFF1C4"><b>"times as far"</b><br>${pf('1 1/3')} <b>times as</b> far, long or much means × ${pf('1 1/3')}.</div>
+        <div class="clue" style="background:#DDF1FF"><b>"each"</b><br>${pf('1 2/3')} cups for <b>each</b> of 8 plants means ${pf('1 2/3')} × 8.</div>
+        <div class="clue" style="background:#DDF6E9"><b>area</b><br>Area of a rectangle = length × width, even when the sides are fractions.</div>
+      </div>
+      <p><b>Bigger or smaller?</b> Check that your answer makes sense. Change what ${pf('4 1/2')} is multiplied by:</p>
+      <div class="steppers"><span class="stp"><b>Multiply by</b><button data-k="f" data-d="-1" aria-label="smaller">−</button><output style="min-width:2.4em">${pf(fs)}</output><button data-k="f" data-d="1" aria-label="bigger">+</button></span></div>
+      <div style="max-width:440px;margin:0 auto">
+        <div style="font-size:1rem;color:#6B5A7D">Start: ${pf('4 1/2')}</div><div style="height:26px;width:${4.5*44}px;border-radius:13px;background:linear-gradient(90deg,#FFB703,#FF6B2C)"></div>
+        <div style="font-size:1rem;color:#6B5A7D;margin-top:8px">Product: ${pf(str(P))}</div><div style="height:26px;width:${pv2*44}px;border-radius:13px;background:linear-gradient(90deg,#FF3D8B,#9B4DFF);transition:width .3s"></div>
+      </div>
+      <p class="center">${pf(`${fs} × 4 1/2 = ${str(P)}`)}. ${F[0]<F[1]?`${pf(fs)} is <b>less than 1</b>, so the product is <b>smaller</b>.`:F[0]===F[1]?'Multiplying by 1 changes nothing.':`${pf(fs)} is <b>greater than 1</b>, so the product is <b>bigger</b>.`}</p>`;
+  }
+  $('lbody').innerHTML=h;
+  $('lbody').querySelectorAll('.stp button').forEach(b=>b.onclick=()=>{LS[b.dataset.k]+=+b.dataset.d;sfx.tap();renderLearn()});
+  if($('lNextStep'))$('lNextStep').onclick=()=>{LS.step++;sfx.tap();renderLearn()};
+  if($('lNewEx'))$('lNewEx').onclick=()=>{LS.ex++;LS.step=1;sfx.tap();renderLearn()};
+  if($('lNewFrac'))$('lNewFrac').onclick=()=>{let k;do{k=pick(LSIMP)}while(k[0]===LS.sn&&LSIMP.length>1);[LS.sn,LS.sd]=k;LS.slog='Tap a number that divides BOTH the top and the bottom.';sfx.tap();renderLearn()};
+  $('lbody').querySelectorAll('[data-div]').forEach(b=>b.onclick=()=>{const x=+b.dataset.div;
+    if(LS.sn%x===0&&LS.sd%x===0){LS.slog=`Yes! ${LS.sn} ÷ ${x} = ${LS.sn/x} and ${LS.sd} ÷ ${x} = ${LS.sd/x}. Can you go again?`;LS.sn/=x;LS.sd/=x;sfx.good()}
+    else{LS.slog=`${x} does not divide ${LS.sn%x?LS.sn:LS.sd} evenly. Try another number.`;sfx.nope()}
+    renderLearn()});
+  $('learnNext').textContent=LS.tab<LTABS.length-1?'Next trick':"I'm ready: start the questions";
+}
+$('learnBtn').onclick=()=>{player=$('playerName').value.trim();S.player=player;saveState();LS.tab=0;renderLearn();show('learn')};
+$('learnHome').onclick=()=>{if(LS.tab>0){LS.tab--;renderLearn();window.scrollTo(0,0)}else{renderHome();show('home')}};
+$('learnNext').onclick=()=>{if(LS.tab<LTABS.length-1){LS.tab++;sfx.tap();renderLearn();window.scrollTo(0,0)}else{renderHome();show('home');$('startBtn').click()}};
+
+/* ======================================================
+   SOUND: tanpura drone, tabla, sitar and bansuri (Web Audio, no files)
+   ====================================================== */
+const SND={ctx:null,master:null,music:null,sfx:null,on:true,timer:null,next:0,step:0,mode:'calm',wi:0,noise:null,droneNext:0,droneI:0,lastF:0,line:null};
+try{SND.on=localStorage.getItem(STORE+'.music')!=='off'}catch(e){}
+function audioInit(){
+  if(SND.ctx){if(SND.ctx.state==='suspended')SND.ctx.resume();return}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  const c=SND.ctx=new AC();
+  SND.master=c.createGain();SND.master.gain.value=0.85;SND.master.connect(c.destination);
+  SND.music=c.createGain();SND.music.gain.value=0;SND.music.connect(SND.master);
+  const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain();dl.delayTime.value=.31;fb.gain.value=.28;wet.gain.value=.22;
+  SND.music.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(SND.master);
+  SND.sfx=c.createGain();SND.sfx.gain.value=0.5;SND.sfx.connect(SND.master);
+  const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;SND.noise=nb;
+}
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+function tone(freq,start,dur,{type='sine',vol=.3,to=null,dest=null,attack=.01}={}){
+  const c=SND.ctx;if(!c)return;
+  const os=c.createOscillator(),g=c.createGain();
+  os.type=type;os.frequency.setValueAtTime(freq,start);
+  if(to)os.frequency.exponentialRampToValueAtTime(to,start+dur);
+  g.gain.setValueAtTime(0.0001,start);g.gain.exponentialRampToValueAtTime(vol,start+attack);
+  g.gain.exponentialRampToValueAtTime(0.0001,start+dur);
+  os.connect(g);g.connect(dest||SND.sfx);os.start(start);os.stop(start+dur+.05);
+}
+function noiseHit(t,dur,vol,freq,q,dest){
+  const c=SND.ctx;if(!c||!SND.noise)return;
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=SND.noise;
+  f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(f);f.connect(g);g.connect(dest||SND.sfx);s.start(t,Math.random()*.5);s.stop(t+dur+.02);
+}
+/* plucked string with a bright buzzing bridge and an optional slide (meend) into the note */
+function pluck(freq,t,dur,vol,from){
+  const c=SND.ctx;if(!c)return;
+  const o1=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),g2=c.createGain();
+  o1.type='sawtooth';o2.type='square';
+  if(from){o1.frequency.setValueAtTime(from,t);o1.frequency.exponentialRampToValueAtTime(freq,t+.09);o2.frequency.setValueAtTime(from*2.004,t);o2.frequency.exponentialRampToValueAtTime(freq*2.004,t+.09)}
+  else{o1.frequency.setValueAtTime(freq,t);o2.frequency.setValueAtTime(freq*2.004,t)}
+  f.type='bandpass';f.Q.value=1.8;f.frequency.setValueAtTime(Math.min(freq*8,6500),t);f.frequency.exponentialRampToValueAtTime(freq*2.2,t+dur*.8);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(vol*.35,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  g2.gain.value=.22;o1.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(SND.music);
+  o1.start(t);o2.start(t);o1.stop(t+dur+.05);o2.stop(t+dur+.05);
+}
+/* bamboo flute: soft attack, gentle vibrato, a little breath */
+function flute(freq,t,dur,vol,from){
+  const c=SND.ctx;if(!c)return;
+  const o1=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+  o1.type='sine';o2.type='triangle';
+  if(from){o1.frequency.setValueAtTime(from,t);o1.frequency.exponentialRampToValueAtTime(freq,t+.12)}else o1.frequency.setValueAtTime(freq,t);
+  o2.frequency.setValueAtTime(freq*2,t);
+  lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(freq*.007,t+Math.min(.35,dur*.6));lfo.connect(lg);lg.connect(o1.frequency);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.07);g.gain.setValueAtTime(vol,t+Math.max(.08,dur-.12));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.06);
+  g2.gain.value=.12;o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(SND.music);
+  noiseHit(t,.09,vol*.25,freq*3,2,SND.music);
+  [o1,o2,lfo].forEach(x=>{x.start(t);x.stop(t+dur+.12)});
+}
+/* tabla strokes: bayan (bass drum, pitch bends up) and dayan (tuned to Sa) */
+function tabla(k,t,sa,v=1){
+  const d=SND.music,hi=NOTE(sa+12);
+  const bass=(vol,len)=>{const c=SND.ctx,os=c.createOscillator(),g=c.createGain();os.type='sine';
+    os.frequency.setValueAtTime(72,t);os.frequency.exponentialRampToValueAtTime(118,t+.09);os.frequency.exponentialRampToValueAtTime(84,t+len);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol*v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    os.connect(g);g.connect(d);os.start(t);os.stop(t+len+.05)};
+  const ring=(vol,len)=>{tone(hi,t,len,{vol:vol*v,dest:d,attack:.003});tone(hi*2.01,t,len*.6,{vol:vol*v*.3,dest:d,attack:.003,type:'triangle'});noiseHit(t,.025,vol*v*.5,2600,1.2,d)};
+  if(k==='dha'){bass(.5,.38);ring(.16,.2)}
+  else if(k==='ge')bass(.42,.34);
+  else if(k==='dhi'){bass(.36,.3);ring(.13,.26)}
+  else if(k==='na')ring(.17,.16);
+  else if(k==='ti'){tone(hi*1.5,t,.05,{vol:.1*v,dest:d,attack:.002,type:'triangle'});noiseHit(t,.03,.1*v,3400,1.5,d)}
+  else if(k==='ka')noiseHit(t,.06,.22*v,1100,1.1,d);
+}
+function droneString(t,midi,vol){
+  const c=SND.ctx,os=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
+  os.type='sawtooth';os.frequency.value=NOTE(midi);o2.type='sawtooth';o2.frequency.value=NOTE(midi)*1.003;
+  f.type='lowpass';f.Q.value=3;f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(2200,t+.5);f.frequency.exponentialRampToValueAtTime(600,t+3.6);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+4);
+  os.connect(f);o2.connect(f);f.connect(g);g.connect(SND.music);os.start(t);o2.start(t);os.stop(t+4.1);o2.stop(t+4.1);
+}
+/* ragas as scale steps above Sa. Kafi is the raga of traditional Holi songs. */
+const RAGA={kafi:[0,2,3,5,7,9,10],bhupali:[0,2,4,7,9],khamaj:[0,2,4,5,7,9,10],yaman:[0,2,4,6,7,9,11]};
+/* original melodies written as scale degrees (0 = Sa); 16 steps per line, null = hold */
+const TUNES={
+  kafi:[[4,null,4,5,4,null,3,2,3,null,4,null,2,1,0,null],[0,null,1,2,3,null,4,null,5,4,3,2,3,null,null,null],[4,null,6,null,7,null,6,5,4,null,3,4,2,null,null,null],[7,8,7,6,5,null,4,null,3,2,1,null,0,null,null,null]],
+  bhupali:[[0,null,1,2,null,3,2,null,1,null,0,null,-1,null,0,null],[2,null,3,4,null,5,4,null,3,null,2,1,2,null,null,null],[5,null,5,6,5,null,4,3,4,null,3,2,1,null,0,null],[2,3,4,5,4,3,2,1,0,null,1,null,0,null,null,null]],
+  khamaj:[[2,null,3,4,null,4,5,4,3,null,2,null,1,null,0,null],[4,null,5,6,null,7,null,6,5,null,4,3,2,null,null,null],[7,null,6,5,4,null,3,2,3,4,2,null,0,null,null,null],[0,1,2,3,4,5,4,3,2,null,1,2,0,null,null,null]]
+};
+const WORLD_MUSIC=[{raga:'kafi',sa:62,bpm:96,inst:'sitar'},{raga:'bhupali',sa:60,bpm:104,inst:'flute'},{raga:'khamaj',sa:61,bpm:100,inst:'sitar'},{raga:'kafi',sa:64,bpm:116,inst:'both'}];
+const THEKA=['dha',0,'ge',0,'na',0,'ti',0,'na',0,'ka',0,'dhi',0,'na',0];
+const THEKA2=['dha',0,'ge','na','na','ti','ti',0,'na','ka','dhi',0,'dha','ti','na','ti'];
+function setWorldMusic(i){SND.wi=i%WORLD_MUSIC.length}
+function degNote(scale,sa,deg){const n=scale.length,o8=Math.floor(deg/n);return sa+scale[((deg%n)+n)%n]+12*o8}
+function musicTick(){
+  const c=SND.ctx;if(!c)return;
+  const calm=SND.mode!=='festive',cfg=calm?{raga:'yaman',sa:62,bpm:60,inst:'flute'}:WORLD_MUSIC[SND.wi];
+  const scale=RAGA[cfg.raga],six=60/cfg.bpm/4;
+  if(SND.next<c.currentTime)SND.next=c.currentTime+0.05;
+  if(SND.droneNext<c.currentTime+.3){if(SND.droneNext<c.currentTime)SND.droneNext=c.currentTime+.05;
+    const seq=[cfg.sa-17,cfg.sa-12,cfg.sa-12,cfg.sa-24];droneString(SND.droneNext,seq[SND.droneI++%4],calm?.06:.045);SND.droneNext+=1.25}
+  while(SND.next<c.currentTime+0.2){
+    const i=SND.step%16,cyc=Math.floor(SND.step/16),t=SND.next;
+    if(calm){
+      // slow free flute phrases over the drone
+      if(i%4===0&&Math.random()<.62){const d0=SND.cd===undefined?2:SND.cd;let d=d0+pick([-2,-1,-1,1,1,2]);if(d<-2)d=0;if(d>8)d=6;if(i===0&&cyc%2===0)d=pick([0,4,7]);SND.cd=d;
+        const f=NOTE(degNote(scale,cfg.sa,d));flute(f,t,six*pick([3.5,3.5,7]),.07,Math.random()<.5?SND.lastF:0);SND.lastF=f}
+    }else{
+      const fill=cyc%4===3,st=(fill?THEKA2:THEKA)[i];
+      if(st)tabla(st,t,cfg.sa,i===0?1.15:.9);
+      if(cfg.bpm>110&&i%4===2)noiseHit(t,.04,.05,5200,2,SND.music); // light jingle on fast levels
+      // melody: two written lines, then two improvised lines, round and round
+      const phase=Math.floor(cyc/2)%2,tune=TUNES[cfg.raga];
+      let deg=null;
+      if(phase===0)deg=tune[cyc%tune.length][i];
+      else if(i%2===0||Math.random()<.35){const d0=SND.fd===undefined?4:SND.fd;let d=d0+pick([-1,-1,1,1,-2,2]);if(d<-1)d=1;if(d>9)d=7;if(i===0)d=pick([0,4,7]);SND.fd=d;deg=Math.random()<.2?null:d}
+      if(deg!==null&&deg!==undefined){
+        const f=NOTE(degNote(scale,cfg.sa,deg)),slide=Math.random()<.3&&SND.lastF?SND.lastF:0;
+        const useFlute=cfg.inst==='flute'||(cfg.inst==='both'&&phase===1);
+        if(useFlute)flute(f*2,t,six*1.9,.06,slide*2);else pluck(f,t,six*5,.2,slide);
+        SND.lastF=f}
+      if(i===0)pluck(NOTE(cfg.sa-12),t,1.4,.1,0);
+    }
+    SND.next+=six;SND.step++;
+  }
+}
+function musicStart(){
+  if(!SND.ctx||!SND.on||SND.timer)return;
+  SND.next=SND.ctx.currentTime+0.1;SND.droneNext=SND.ctx.currentTime+.05;SND.step=0;
+  SND.music.gain.cancelScheduledValues(SND.ctx.currentTime);
+  SND.music.gain.setTargetAtTime(1,SND.ctx.currentTime,0.3);
+  SND.timer=setInterval(musicTick,50);musicTick();
+}
+function musicStop(){
+  if(SND.timer){clearInterval(SND.timer);SND.timer=null}
+  if(SND.ctx){SND.music.gain.cancelScheduledValues(SND.ctx.currentTime);SND.music.gain.setTargetAtTime(0,SND.ctx.currentTime,0.08)}
+}
+function musicFor(id){
+  const m=id==='game'?'festive':'calm';
+  if(m!==SND.mode){SND.mode=m;SND.step=0}
+}
+function musicLabel(){$('muteBtn').textContent=SND.on?'🎵 Music on':'🔇 Music off';$('muteBtn').setAttribute('aria-label',SND.on?'Turn music off':'Turn music on')}
+function toggleMusic(){
+  SND.on=!SND.on;try{localStorage.setItem(STORE+'.music',SND.on?'on':'off')}catch(e){}
+  musicLabel();
+  if(SND.on&&!(S.phase==='game'&&G&&(G.paused||G.over))){audioInit();musicStart()}else musicStop();
+}
+$('muteBtn').onclick=e=>{e.stopPropagation();toggleMusic()};musicLabel();
+/* browsers only allow sound after a tap, so start the music on the first tap anywhere */
+document.addEventListener('pointerdown',e=>{
+  if(e.target&&e.target.id==='muteBtn')return;
+  audioInit();
+  if(SND.on&&!SND.timer&&!(S.phase==='game'&&G&&(G.paused||G.over)))musicStart();
+},true);
+const sfx={
+  t(){return SND.ctx?SND.ctx.currentTime:0},
+  tap(){if(!SND.ctx)return;tone(NOTE(86),this.t(),.08,{vol:.12,type:'triangle'})},
+  good(){if(!SND.ctx)return;const t=this.t();[74,78,81].forEach((n,i)=>tone(NOTE(n),t+i*.07,.25,{vol:.16,type:'triangle'}))},
+  nope(){if(!SND.ctx)return;tone(220,this.t(),.2,{to:150,vol:.16,type:'triangle'})},
+  splash(n){if(!SND.ctx)return;const t=this.t();noiseHit(t,.35,.3,900,0.7);tone(520,t,.25,{to:180,vol:.14});
+    for(let i=0;i<Math.min(n,8);i++)tone(NOTE(74+[0,2,4,7,9,12,14,16][i]),t+.05+i*.05,.18,{vol:.1,type:'triangle'})},
+  puff(){if(!SND.ctx)return;noiseHit(this.t(),.18,.12,1800,0.8)},
+  rival(){if(!SND.ctx)return;const t=this.t();noiseHit(t,.3,.2,600,0.7);tone(300,t,.22,{to:140,vol:.12,type:'triangle'})},
+  power(){if(!SND.ctx)return;const t=this.t();[86,90,93,98,102].forEach((n,i)=>tone(NOTE(n),t+i*.05,.3,{vol:.13,type:'triangle'}))},
+  win(){if(!SND.ctx)return;const t=this.t();[74,78,81,86,81,86,90].forEach((n,i)=>tone(NOTE(n),t+i*.11,i===6?.7:.2,{vol:.2,type:'triangle'}));noiseHit(t+.66,.5,.15,3000,.6)},
+  oops(){if(!SND.ctx)return;const t=this.t();[69,66,62].forEach((n,i)=>tone(NOTE(n),t+i*.18,.3,{vol:.18,type:'triangle'}))},
+  end(){if(!SND.ctx)return;const t=this.t();[74,78,81,86].forEach((n,i)=>tone(NOTE(n),t+i*.2,.6,{vol:.2}))}
+};
+
+/* ======================================================
+   RANG RANI: a Holi colour-territory strategy game
+   You and a rival start in opposite corners. On your turn pick a colour:
+   your whole patch turns that colour and soaks up every touching tile of it.
+   You may not pick your own colour or your rival's. First past half the board wins.
+   ====================================================== */
+const cv=$('cv'), ctx=cv.getContext('2d');
+const W=960,H=540;
+const DPR=Math.min(window.devicePixelRatio||1,2);
+cv.width=W*DPR;cv.height=H*DPR;
+let G=null, raf=null;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const COLORS=[['Gulabi pink','#FF3D8B'],['Marigold','#FFB703'],['Peacock blue','#1E9BFF'],['Parrot green','#2EC76B'],['Jamun purple','#9B4DFF'],['Kesar orange','#FF6B2C']];
+const CL=COLORS.map(c=>shade(c[1],.38)),CD=COLORS.map(c=>shade(c[1],-.28));
+const LEVELS=[
+  {name:"Dadi's Courtyard",cols:9,rows:7,k:5,ai:0,walls:0,pow:0,rival:0},
+  {name:'Marigold Garden',cols:11,rows:8,k:6,ai:1,walls:0,pow:2,rival:1},
+  {name:'Riverside Steps',cols:13,rows:9,k:6,ai:1,walls:3,pow:3,rival:2},
+  {name:'Festival of Lamps',cols:14,rows:9,k:6,ai:2,walls:4,pow:3,rival:3}];
+const RIVALS=[{name:'Chintu',skin:'#C98A5E',hair:'#2B1B12',style:'short'},{name:'Meera',skin:'#B97A4F',hair:'#1E1410',style:'bun'},
+  {name:'Kabir',skin:'#A86B42',hair:'#22150E',style:'cap'},{name:'Dadi',skin:'#C2875C',hair:'#D9D9E0',style:'grey'}];
+const HERO={skin:'#C68B5F',hair:'#2A170F',style:'braid'};
+const POW_ICON=['','🎈','💦','🍬'],POW_NAME=['','Water balloon!','Pichkari splash!','Sweet treat!'],POW_SUB=['','It colours every tile around it','It sprays the whole row','You get an extra turn'];
+function levelCfg(L){const c=Object.assign({},LEVELS[(L-1)%LEVELS.length]);if(L>LEVELS.length){c.ai=2;c.pow+=1;c.name+=' ★'}return c}
+
+/* ---------- board rules (pure functions so the rival can think ahead) ---------- */
+function nbrs(B,i){const r=(i/B.cols)|0,c=i%B.cols,o=[];if(r>0)o.push(i-B.cols);if(r<B.rows-1)o.push(i+B.cols);if(c>0)o.push(i-1);if(c<B.cols-1)o.push(i+1);return o}
+function makeBoard(cfg){
+  const {cols,rows,k}=cfg,n=cols*rows;
+  const B={cols,rows,n,k,col:new Array(n).fill(0),own:new Array(n).fill(0),wall:new Array(n).fill(0),pow:new Array(n).fill(0),
+    at:new Array(n).fill(-99),prev:new Array(n).fill(0),cur:[0,0,0],cnt:[0,1,1],play:n};
+  const s1=(rows-1)*cols,s2=cols-1,mirror=i=>n-1-i;
+  const near=i=>{const r=(i/cols)|0,c=i%cols;return (rows-1-r)+c<=2||r+(cols-1-c)<=2};
+  let placed=0,guard=0;
+  while(placed<cfg.walls&&guard++<600){const i=Math.floor(Math.random()*n);if(near(i)||B.wall[i]||i===mirror(i))continue;B.wall[i]=B.wall[mirror(i)]=1;placed++}
+  B.play=n-placed*2;
+  const seen=new Array(n).fill(0),q=[s1];seen[s1]=1;let reach=0;
+  while(q.length){const i=q.pop();reach++;for(const j of nbrs(B,i))if(!seen[j]&&!B.wall[j]){seen[j]=1;q.push(j)}}
+  if(reach!==B.play)return null;
+  placed=0;guard=0;
+  while(placed<cfg.pow&&guard++<600){const i=Math.floor(Math.random()*n);if(near(i)||B.wall[i]||B.pow[i]||i===mirror(i))continue;B.pow[i]=B.pow[mirror(i)]=1+placed%3;placed++}
+  for(let i=0;i<n;i++)B.col[i]=Math.floor(Math.random()*k);
+  if(B.col[s1]===B.col[s2])B.col[s2]=(B.col[s1]+1)%k;
+  for(const s of [s1,s2])for(const j of nbrs(B,s)){let g2=0;while((B.col[j]===B.col[s1]||B.col[j]===B.col[s2])&&g2++<k)B.col[j]=(B.col[j]+1)%k}
+  B.own[s1]=1;B.own[s2]=2;B.cur=[0,B.col[s1],B.col[s2]];
+  return B;
+}
+function cloneB(B){return Object.assign({},B,{col:B.col.slice(),own:B.own.slice(),pow:B.pow.slice(),cur:B.cur.slice(),cnt:B.cnt.slice()})}
+function legal(B){const o=[];for(let c=0;c<B.k;c++)if(c!==B.cur[1]&&c!==B.cur[2])o.push(c);return o}
+function doMove(B,who,color){
+  const cap=[],pend=[];let extra=false;
+  B.cur[who]=color;
+  const take=(i,d)=>{const p=B.pow[i];B.own[i]=who;B.col[i]=color;cap.push({i,d,p});if(p)pend.push({i,d})};
+  const flood=seeds=>{const q=seeds.slice();let h=0;
+    while(h<q.length){const {i,d}=q[h++];for(const j of nbrs(B,i))if(!B.wall[j]&&B.own[j]===0&&B.col[j]===color){take(j,d+1);q.push({i:j,d:d+1})}}};
+  const seeds=[];for(let i=0;i<B.n;i++)if(B.own[i]===who){B.col[i]=color;seeds.push({i,d:0})}
+  flood(seeds);
+  while(pend.length){
+    const {i,d}=pend.shift(),p=B.pow[i];B.pow[i]=0;const fresh=[];
+    const grab=j=>{if(!B.wall[j]&&B.own[j]===0){take(j,d+1);fresh.push({i:j,d:d+1})}};
+    const r=(i/B.cols)|0,c=i%B.cols;
+    if(p===1){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr2=r+dr,cc=c+dc;if(rr2>=0&&rr2<B.rows&&cc>=0&&cc<B.cols&&(dr||dc))grab(rr2*B.cols+cc)}}
+    else if(p===2){for(const dir of [-1,1])for(let cc=c+dir;cc>=0&&cc<B.cols;cc+=dir){const j=r*B.cols+cc;if(B.wall[j]||B.own[j]===3-who)break;grab(j)}}
+    else if(p===3)extra=true;
+    flood(fresh);
+  }
+  B.cnt[who]+=cap.length;
+  return {cap,extra};
+}
+function aiChoose(B,level){
+  const opts=legal(B).map(c=>{const b=cloneB(B),m=doMove(b,2,c);let v=m.cap.length+(m.extra?2.5:0);
+    if(level>=2){let best=0;for(const c2 of legal(b)){const m2=doMove(cloneB(b),1,c2);best=Math.max(best,m2.cap.length+(m2.extra?2:0))}v-=best*.7}
+    return {c,v:v+Math.random()*.4}});
+  if(level===0&&Math.random()<.4)return pick(opts).c;
+  return opts.sort((x,y)=>y.v-x.v)[0].c;
+}
+
+/* ---------- game lifecycle ---------- */
+function startGame(saved,resumed){
+  G={total:saved.remaining, elapsed:0, last:performance.now(), paused:false, over:false, saveTick:0,
+     level:saved.level||1, wins:saved.wins||0, score:saved.score||0, t:0, particles:[], floats:[], msg:null, best:saved.best||0};
+  buildLevel();
+  hideOv();
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(loop);
+  if(resumed){
+    G.paused=true;$('pauseBtn').textContent='Resume';
+    showOv(`<div style="font-size:2.6rem">🎨</div><h2>Welcome back${player?', '+esc(player):''}!</h2><p>You have <b>${mmss(G.total)}</b> of game time left. A fresh board is ready for level ${G.level}.</p><button class="btn" onclick="togglePause()">Keep playing</button>`);
+  }else{audioInit();musicStop();musicFor('game');setWorldMusic(G.bi);musicStart();}
+  saveGame();
+}
+function saveGame(){
+  if(!G||S.phase!=='game')return;
+  S.game={remaining:Math.max(0,G.total-G.elapsed),level:G.level,score:G.score,wins:G.wins,best:G.best,over:G.over,started:true};
+  saveState();
+}
+addEventListener('pagehide',()=>{saveGame();if(S.phase==='quiz'||S.phase==='retry'){saveNum();saveQuiz()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&!G.paused&&!G.over&&S.phase==='game')togglePause();saveGame();if(S.phase==='quiz'||S.phase==='retry'){saveNum();saveQuiz()}}});
+function buildLevel(){
+  const cfg=G.cfg=levelCfg(G.level);G.bi=(G.level-1)%LEVELS.length;
+  let B=null;for(let k=0;k<300&&!B;k++)B=makeBoard(cfg);
+  if(!B)B=makeBoard(Object.assign({},cfg,{walls:0}));
+  G.B=B;G.turn=1;G.phase='pick';G.timer=0;G.pick=null;G.anims=[];G.turns=0;G.hover=-1;G.extra=false;G.last2=null;G.result=null;G.flash=0;
+  G.cell=Math.floor(Math.min(580/cfg.cols,366/cfg.rows));G.bx=Math.round((W-G.cell*cfg.cols)/2);G.by=Math.round(70+(366-G.cell*cfg.rows)/2);
+  G.amb=[];for(let i=0;i<12;i++)G.amb.push({x:rnd(0,W),y:rnd(40,H-60),r:rnd(50,120),c:i%6,vx:rnd(-.25,.25),vy:rnd(-.12,.12),a:rnd(.07,.15)});
+  G.msg={text:cfg.name,sub:`Level ${G.level}: colour more than half to beat ${RIVALS[cfg.rival].name}`,time:150};
+  bgCache=null;computeGains();
+  if(SND.ctx)setWorldMusic(G.bi);
+}
+function computeGains(){
+  const B=G.B,ok=legal(B);G.gains=[];G.gainCells=[];
+  for(let c=0;c<B.k;c++){if(!ok.includes(c)){G.gains.push(-1);G.gainCells.push([]);continue}const m=doMove(cloneB(B),1,c);G.gains.push(m.cap.length);G.gainCells.push(m.cap.map(x=>x.i))}
+}
+function togglePause(){
+  if(!G||G.over)return;
+  G.paused=!G.paused;
+  $('pauseBtn').textContent=G.paused?'Resume':'Pause';
+  if(G.paused){musicStop();showOv(`<h2>Paused</h2><p>Your timer is stopped.</p><button class="btn" onclick="togglePause()">Keep playing</button>`);}
+  else{hideOv();G.last=performance.now();audioInit();musicFor('game');if(SND.ctx)setWorldMusic(G.bi);musicStart();}
+  saveGame();
+}
+function showHow(){
+  if(!G||G.over)return;if(!G.paused)togglePause();
+  showOv(`<h2>How to play Rang Rani</h2>
+    <p>🌸 You start in the <b>bottom-left</b> corner. Your rival starts in the top-right.</p>
+    <p>🥣 On your turn, tap a <b>colour bowl</b>. Your whole patch turns that colour and soaks up every touching tile of the same colour.</p>
+    <p>🚫 You cannot pick your own colour or your rival's colour. <b>Smart trick:</b> pick the colour your rival needs, and they cannot use it next turn!</p>
+    <p>🎈 Balloon colours the tiles around it. 💦 Pichkari sprays its whole row. 🍬 Sweet gives an extra turn.</p>
+    <p>🏆 Colour <b>more than ${pf('1/2')}</b> of the tiles to win the level.</p>
+    <button class="btn" onclick="togglePause()">Got it</button>`);
+}
+$('howBtn').onclick=showHow;
+$('pauseBtn').onclick=togglePause;
+function showOv(html){$('ovCard').innerHTML=html;$('ov').classList.add('on')}
+function hideOv(){$('ov').classList.remove('on')}
+function cellXY(i){const B=G.B;return [G.bx+(i%B.cols)*G.cell,G.by+((i/B.cols)|0)*G.cell]}
+function burst(x,y,c,n=8){for(let k=0;k<n;k++){const a=rnd(0,Math.PI*2),sp=rnd(.6,3.4);G.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,life:rnd(26,48),max:48,r:rnd(7,18),c})}
+  if(G.particles.length>500)G.particles.splice(0,G.particles.length-500)}
+
+function loop(now){
+  if(!G)return;
+  const dt=Math.min(now-G.last,50);G.last=now;
+  if(!G.paused&&!G.over){
+    G.elapsed+=dt;G.saveTick+=dt;
+    if(G.saveTick>1000){G.saveTick=0;saveGame()}
+    if(G.elapsed>=G.total)endGame();
+    else update();
+  }
+  draw();
+  raf=requestAnimationFrame(loop);
+}
+function play(who,c){
+  const B=G.B,prev=B.col.slice(),m=doMove(B,who,c);G.turns++;
+  let maxd=0,powSeen=0;
+  for(const x of m.cap){B.at[x.i]=G.t+x.d*3;B.prev[x.i]=prev[x.i];maxd=Math.max(maxd,x.d);G.anims.push({t:G.t+x.d*3,i:x.i,c,p:x.p});if(x.p)powSeen=x.p}
+  G.last2={who,c,gain:m.cap.length};G.extra=m.extra;G.flash=14;G.flashWho=who;
+  G.phase='spread';G.timer=Math.min(75,maxd*3+24);
+  G.floats.push({x:who===1?95:W-95,y:300,text:m.cap.length?`+${m.cap.length}`:'+0',c,life:70});
+  if(powSeen)G.msg={text:POW_NAME[powSeen],sub:(who===1?'':RIVALS[G.cfg.rival].name+': ')+POW_SUB[powSeen],time:95};
+  if(who===1){if(m.cap.length)sfx.splash(m.cap.length);else sfx.puff()}else sfx.rival();
+  if(powSeen)sfx.power();
+}
+function afterMove(){
+  const B=G.B,who=G.last2.who;
+  if(B.cnt[1]*2>B.play||B.cnt[2]*2>B.play||B.cnt[1]+B.cnt[2]>=B.play||G.turns>B.play*3){endMatch();return}
+  const next=G.extra?who:3-who;G.extra=false;G.turn=next;G.pick=null;
+  if(next===1){G.phase='pick';computeGains()}else{G.phase='think';G.timer=34}
+}
+function endMatch(){
+  const B=G.B,a=B.cnt[1],b=B.cnt[2];
+  G.result=a>b?'win':a===b?'tie':'lose';G.phase='end';G.timer=420;G.pick=null;
+  G.endPts=a*10+(G.result==='win'?200+G.level*50:0);G.score+=G.endPts;G.best=Math.max(G.best,G.level+(G.result==='win'?1:0));
+  if(G.result==='win'){G.wins++;sfx.win();for(let k=0;k<14;k++)burst(rnd(200,760),rnd(120,400),k%6,10)}else sfx.oops();
+  saveGame();
+}
+function nextMatch(){if(G.result==='win')G.level++;buildLevel();saveGame()}
+function update(){
+  G.t++;const B=G.B;
+  for(const a of G.amb){a.x+=a.vx;a.y+=a.vy;if(a.x<-150)a.x=W+150;if(a.x>W+150)a.x=-150;if(a.y<-100||a.y>H+100)a.vy*=-1}
+  for(const p of G.particles){p.x+=p.vx;p.y+=p.vy;p.vx*=.95;p.vy=p.vy*.95+.03;p.life--}
+  G.particles=G.particles.filter(p=>p.life>0);
+  for(const f of G.floats){f.y-=.6;f.life--}
+  G.floats=G.floats.filter(f=>f.life>0);
+  if(G.anims.length){for(const a of G.anims)if(G.t>=a.t){a.done=true;const [x,y]=cellXY(a.i);burst(x+G.cell/2,y+G.cell/2,a.c,a.p?16:5)}G.anims=G.anims.filter(a=>!a.done)}
+  if(G.flash>0)G.flash--;
+  if(G.msg&&--G.msg.time<=0)G.msg=null;
+  if(G.phase==='pick'){
+    if(G.pick!==null){const c=G.pick;G.pick=null;
+      if(legal(B).includes(c))play(1,c);
+      else if(c>=0&&c<B.k){G.msg={text:c===B.cur[1]?'That is your colour now':"That is your rival's colour",sub:'Pick a different bowl',time:70};sfx.nope()}}
+  }else if(G.phase==='think'){if(--G.timer<=0)play(2,aiChoose(B,G.cfg.ai))}
+  else if(G.phase==='spread'){if(--G.timer<=0)afterMove()}
+  else if(G.phase==='end'){G.timer--;if(G.timer<=0||(G.pick!==null&&G.timer<360)){G.pick=null;nextMatch()}else if(G.result==='win'&&G.t%14===0)burst(rnd(150,810),rnd(80,300),Math.floor(rnd(0,6)),8);G.pick=null}
+}
+function endGame(){
+  G.over=true;musicStop();sfx.end();saveGame();
+  const pb=$('playBtn');if(pb)pb.remove();
+  showOv(`<div style="font-size:3rem">🎨🌸🎉</div><h2>Holi hai! Time is up</h2>
+    <p>You reached <b>level ${G.level}</b> (${esc(G.cfg.name)}), won <b>${G.wins}</b> colour battle${G.wins===1?'':'s'} and scored <b>${G.score}</b> points.</p>
+    <button class="btn" onclick="backToResults()">${S.bonus?(S.bonus.prevPhase==='quiz'||S.bonus.prevPhase==='retry'?'Back to the questions':S.bonus.prevPhase==='results'?'Back to my results':'Back to the start'):'Back to my results'}</button>`);
+}
+
+/* ---------- input ---------- */
+function potRect(c){const k=G.B.k,pw=92,x0=(W-k*pw)/2;return {x:x0+c*pw,y:456,w:pw,h:82}}
+function potAt(x,y){for(let c=0;c<G.B.k;c++){const r=potRect(c);if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<=r.y+r.h)return c}return -1}
+function cellAt(x,y){const B=G.B,c=Math.floor((x-G.bx)/G.cell),r=Math.floor((y-G.by)/G.cell);return c>=0&&c<B.cols&&r>=0&&r<B.rows?r*B.cols+c:-1}
+function cvPos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+cv.addEventListener('pointerdown',e=>{
+  if(!G||G.paused||G.over)return;const [x,y]=cvPos(e);
+  if(G.phase==='end'){G.pick=-1;return}
+  const p=potAt(x,y);if(p>=0){G.pick=p;return}
+  const i=cellAt(x,y);if(i>=0&&!G.B.wall[i]&&G.B.own[i]===0)G.pick=G.B.col[i];
+});
+cv.addEventListener('pointermove',e=>{if(!G)return;const [x,y]=cvPos(e);let h=potAt(x,y);if(h<0){const i=cellAt(x,y);if(i>=0&&!G.B.wall[i]&&G.B.own[i]===0)h=G.B.col[i]}G.hover=h});
+cv.addEventListener('pointerleave',()=>{if(G)G.hover=-1});
+addEventListener('keydown',e=>{
+  if(!G||S.phase!=='game'||e.ctrlKey||e.altKey||e.metaKey)return;
+  const k=e.key.toLowerCase();
+  if(k>='1'&&k<='6'&&!G.paused&&!G.over){G.pick=+k-1;e.preventDefault()}
+  if((k===' '||k==='enter')&&G.phase==='end'&&!G.paused){G.pick=-1;e.preventDefault()}
+  if(k==='p')togglePause();
+  if(k==='m')toggleMusic();
+});
+
+/* ================= drawing ================= */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function hexA(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+const FONT='Fredoka, Trebuchet MS, sans-serif';
+/* soft powder sprites, one per colour */
+const PUFF=COLORS.map(c=>{const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),rg=g.createRadialGradient(32,32,2,32,32,32);
+  rg.addColorStop(0,hexA(c[1],.95));rg.addColorStop(.45,hexA(c[1],.5));rg.addColorStop(1,hexA(c[1],0));g.fillStyle=rg;g.fillRect(0,0,64,64);return s});
+const THEMES=[
+  {sky:['#8FD3FF','#FFE9C7','#FFD9A8'],far:'#F3B98B',near:'#E08E5E',floor:['#F7DDB8','#E9BE8E'],sun:'#FFF3B0',night:false},
+  {sky:['#7FD0F5','#D8F6C8','#B9EBA0'],far:'#7CC987',near:'#3FA364',floor:['#CFEFB0','#9BD27E'],sun:'#FFF6C2',night:false},
+  {sky:['#5B3F9E','#FF8E72','#FFD08A'],far:'#B5598A',near:'#7A3B78',floor:['#F2C9A0','#C98A6B'],sun:'#FFE08A',night:false},
+  {sky:['#140F3D','#3A1C6E','#8A2F8E'],far:'#2B1A5A',near:'#1D1244',floor:['#4A2A6E','#2E1A4E'],sun:'#FFF4D6',night:true}];
+let bgCache=null;
+function skyline(g,y,col,seed,sc){
+  g.fillStyle=col;let x=-30,i=0;
+  while(x<W+40){const w=(60+((i*37+seed*13)%5)*20)*sc,h=(46+((i*53+seed*7)%4)*24)*sc;
+    g.fillRect(x,y-h,w,h+6);
+    g.beginPath();g.moveTo(x+w*.18,y-h);g.bezierCurveTo(x+w*.02,y-h-w*.34,x+w*.44,y-h-w*.42,x+w*.5,y-h-w*.64);g.bezierCurveTo(x+w*.56,y-h-w*.42,x+w*.98,y-h-w*.34,x+w*.82,y-h);g.fill();
+    g.fillRect(x+w*.485,y-h-w*.78,w*.03,w*.16);
+    if(i%2===0){g.fillRect(x-7*sc,y-h-14*sc,9*sc,h+20);g.beginPath();g.arc(x-2.5*sc,y-h-14*sc,7*sc,Math.PI,0);g.fill()}
+    x+=w+8*sc;i++}
+}
+function makeBg(bi){
+  const c=document.createElement('canvas');c.width=W*DPR;c.height=H*DPR;const g=c.getContext('2d');g.scale(DPR,DPR);
+  const T=THEMES[bi],sg=g.createLinearGradient(0,0,0,330);sg.addColorStop(0,T.sky[0]);sg.addColorStop(.6,T.sky[1]);sg.addColorStop(1,T.sky[2]);
+  g.fillStyle=sg;g.fillRect(0,0,W,H);
+  if(T.night){for(let i=0;i<90;i++){g.fillStyle=`rgba(255,255,255,${.3+((i*37)%10)/14})`;g.beginPath();g.arc((i*131)%W,(i*71)%230,((i*13)%3)*.5+.6,0,7);g.fill()}}
+  const sx=bi===2?480:770,sy=bi===2?250:78,rg=g.createRadialGradient(sx,sy,6,sx,sy,170);rg.addColorStop(0,hexA(T.sun,.95));rg.addColorStop(.18,hexA(T.sun,.55));rg.addColorStop(1,hexA(T.sun,0));
+  g.fillStyle=rg;g.fillRect(sx-180,sy-180,360,360);g.fillStyle=T.sun;g.beginPath();g.arc(sx,sy,T.night?22:30,0,7);g.fill();
+  if(!T.night){g.fillStyle='rgba(255,255,255,.75)';for(const [cx,cy,s] of [[150,70,1],[420,46,.8],[620,96,1.1]]){g.beginPath();g.arc(cx,cy,22*s,0,7);g.arc(cx+26*s,cy-8*s,28*s,0,7);g.arc(cx+56*s,cy,22*s,0,7);g.fill()}}
+  skyline(g,318,T.far,bi+1,1);
+  if(bi===1){for(let i=0;i<16;i++){g.fillStyle=i%2?'#2F8F57':'#4DB56F';g.beginPath();g.arc(i*66-10,318+((i*29)%14),44+((i*17)%18),0,7);g.fill()}}
+  else skyline(g,330,T.near,bi+5,1.35);
+  if(T.night){for(let i=0;i<40;i++){const x=(i*53)%W,y=236+((i*31)%80);const lg=g.createRadialGradient(x,y,0,x,y,12);lg.addColorStop(0,'rgba(255,214,120,.95)');lg.addColorStop(1,'rgba(255,214,120,0)');g.fillStyle=lg;g.fillRect(x-12,y-12,24,24)}}
+  if(bi===2){const wg=g.createLinearGradient(0,318,0,390);wg.addColorStop(0,'#FFB58A');wg.addColorStop(1,'#7A5EA8');g.fillStyle=wg;g.fillRect(0,318,W,80);
+    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;for(let i=0;i<26;i++){const x=(i*97)%W,y=328+((i*23)%56);g.beginPath();g.moveTo(x,y);g.lineTo(x+30,y);g.stroke()}}
+  const fy=bi===2?384:322,fg=g.createLinearGradient(0,fy,0,H);fg.addColorStop(0,T.floor[0]);fg.addColorStop(1,T.floor[1]);g.fillStyle=fg;g.fillRect(0,fy,W,H-fy);
+  g.strokeStyle=T.night?'rgba(255,255,255,.07)':'rgba(120,60,20,.1)';g.lineWidth=1.5;
+  for(let i=-8;i<=8;i++){g.beginPath();g.moveTo(W/2+i*40,fy);g.lineTo(W/2+i*150,H);g.stroke()}
+  for(let j=1;j<6;j++){const y=fy+(H-fy)*Math.pow(j/6,1.6);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  // bunting
+  for(const [y0,sag,off] of [[4,34,0],[18,48,3]]){g.strokeStyle=T.night?'rgba(255,255,255,.5)':'rgba(90,50,30,.45)';g.lineWidth=1.5;g.beginPath();
+    for(let x=0;x<=W;x+=8){const y=y0+sag*Math.sin(Math.PI*x/W);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+    for(let k=0;k<22;k++){const x=20+k*43+off*6,y=y0+sag*Math.sin(Math.PI*x/W);g.fillStyle=COLORS[(k+off)%6][1];g.beginPath();g.moveTo(x-11,y);g.lineTo(x+11,y);g.lineTo(x,y+20);g.fill();
+      g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(x-11,y);g.lineTo(x-2,y);g.lineTo(x,y+20);g.fill()}}
+  // marigold garlands down both sides
+  for(const gx of [8,W-8]){for(let k=0;k<26;k++){const y=44+k*16,x=gx+Math.sin(k*.9)*5;g.fillStyle=k%2?'#FF9D0A':'#FFC83D';g.beginPath();g.arc(x,y,8.5,0,7);g.fill();g.fillStyle='rgba(180,90,0,.35)';g.beginPath();g.arc(x,y,3.5,0,7);g.fill()}}
+  // colour splats on the floor
+  for(let k=0;k<26;k++){const x=(k*149)%W,y=fy+30+((k*67)%(H-fy-40));g.globalAlpha=T.night?.3:.22;g.drawImage(PUFF[k%6],x-50,y-22,100,44)}g.globalAlpha=1;
+  return c;
+}
+/* a cheerful hand-drawn kid; the kurta takes the colour they are playing */
+function kid(x,y,o,col,t,happy,flip){
+  ctx.save();ctx.translate(x,y+Math.sin(t*.06+(flip?2:0))*2.5);if(flip)ctx.scale(-1,1);
+  const top=COLORS[col][1],sk=o.skin,dk=shade(sk,-.18);
+  // arms
+  ctx.strokeStyle=sk;ctx.lineWidth=11;ctx.lineCap='round';
+  const up=happy?Math.sin(t*.2)*6:0;
+  ctx.beginPath();ctx.moveTo(-24,34);ctx.lineTo(-44,happy?4+up:52);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(24,34);ctx.lineTo(44,happy?4-up:52);ctx.stroke();
+  // braid / back hair
+  if(o.style==='braid'){ctx.strokeStyle=o.hair;ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(22,-14);ctx.quadraticCurveTo(44,10,36,44+Math.sin(t*.08)*3);ctx.stroke();ctx.fillStyle='#FF3D8B';ctx.beginPath();ctx.arc(36,46+Math.sin(t*.08)*3,6,0,7);ctx.fill()}
+  // kurta
+  const bg2=ctx.createLinearGradient(0,20,0,92);bg2.addColorStop(0,shade(top,.2));bg2.addColorStop(1,shade(top,-.2));ctx.fillStyle=bg2;
+  ctx.beginPath();ctx.moveTo(-24,26);ctx.quadraticCurveTo(0,18,24,26);ctx.lineTo(36,92);ctx.quadraticCurveTo(0,100,-36,92);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,24);ctx.lineTo(0,52);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.8)';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(0,30+k*9,1.8,0,7);ctx.fill()}
+  ctx.fillStyle='#FFD45E';ctx.beginPath();ctx.moveTo(-35,86);ctx.quadraticCurveTo(0,95,35,86);ctx.lineTo(36,92);ctx.quadraticCurveTo(0,100,-36,92);ctx.fill();
+  // neck + head
+  ctx.fillStyle=dk;ctx.fillRect(-7,14,14,12);
+  ctx.fillStyle=sk;ctx.beginPath();ctx.arc(0,-8,30,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(-30,-6,6,0,7);ctx.arc(30,-6,6,0,7);ctx.fill();
+  // hair
+  ctx.fillStyle=o.hair;
+  if(o.style==='short'||o.style==='cap'){ctx.beginPath();ctx.arc(0,-12,31,Math.PI*1.02,Math.PI*1.98);ctx.quadraticCurveTo(14,-22,0,-26);ctx.quadraticCurveTo(-18,-20,-31,-12);ctx.fill();
+    if(o.style==='cap'){ctx.fillStyle='#FF6B2C';ctx.beginPath();ctx.arc(0,-18,31,Math.PI,0);ctx.fill();ctx.fillStyle='#FFB703';ctx.fillRect(-32,-22,64,7)}}
+  else{ctx.beginPath();ctx.arc(0,-12,31.5,Math.PI*.98,Math.PI*2.02);ctx.quadraticCurveTo(20,-30,0,-30);ctx.quadraticCurveTo(-20,-30,-31,-10);ctx.fill();
+    if(o.style==='bun'||o.style==='grey'){ctx.beginPath();ctx.arc(0,-44,12,0,7);ctx.fill()}
+    if(o.style==='braid'){ctx.fillStyle='#FFB703';ctx.beginPath();ctx.arc(-22,-28,5,0,7);ctx.fill()}}
+  // bindi, eyes, smile
+  ctx.fillStyle='#E0245E';ctx.beginPath();ctx.arc(0,-20,2.6,0,7);ctx.fill();
+  const blink=(t+(flip?40:0))%190<6;
+  ctx.fillStyle='#2A1B3D';
+  if(blink){ctx.fillRect(-15,-7,9,2.4);ctx.fillRect(6,-7,9,2.4)}
+  else{ctx.beginPath();ctx.ellipse(-10.5,-6,4.2,5.4,0,0,7);ctx.ellipse(10.5,-6,4.2,5.4,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-9,-8,1.6,0,7);ctx.arc(12,-8,1.6,0,7);ctx.fill()}
+  if(o.style==='grey'){ctx.strokeStyle='#5B4A6E';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(-10.5,-6,8,0,7);ctx.moveTo(18.5,-6);ctx.arc(10.5,-6,8,0,7);ctx.moveTo(-2.5,-6);ctx.lineTo(2.5,-6);ctx.stroke()}
+  ctx.strokeStyle='#7A2B2B';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();
+  if(happy){ctx.fillStyle='#7A2B2B';ctx.arc(0,5,9,0,Math.PI);ctx.closePath();ctx.fill()}else{ctx.arc(0,3,8,.15*Math.PI,.85*Math.PI);ctx.stroke()}
+  // colour smudges on the cheeks
+  ctx.globalAlpha=.75;ctx.drawImage(PUFF[(col+2)%6],-30,-6,20,16);ctx.drawImage(PUFF[(col+4)%6],11,-4,20,16);ctx.drawImage(PUFF[(col+1)%6],-8,-36,18,12);ctx.globalAlpha=1;
+  ctx.restore();
+}
+function stackedFrac(x,y,n,d,size,col){
+  ctx.fillStyle=col;ctx.font=`700 ${size}px ${FONT}`;ctx.textAlign='center';
+  const w=Math.max(ctx.measureText(String(n)).width,ctx.measureText(String(d)).width)+8;
+  ctx.fillText(n,x,y-size*.18);ctx.fillRect(x-w/2,y-size*.06,w,Math.max(2.5,size*.09));ctx.fillText(d,x,y+size*.86);
+}
+function flower(x,y,r){ctx.fillStyle='rgba(255,255,255,.9)';for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;ctx.beginPath();ctx.arc(x+Math.cos(a)*r*.55,y+Math.sin(a)*r*.55,r*.38,0,7);ctx.fill()}ctx.fillStyle='#FFD45E';ctx.beginPath();ctx.arc(x,y,r*.28,0,7);ctx.fill()}
+function drawTile(i,t){
+  const B=G.B,s=G.cell,[x,y]=cellXY(i);
+  if(B.wall[i]){
+    const g=ctx.createLinearGradient(x,y,x,y+s);g.addColorStop(0,'#A9836B');g.addColorStop(1,'#7A5A47');ctx.fillStyle=g;rr(x+2,y+2,s-4,s-4,s*.18);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.6;const cx=x+s/2,cy=y+s/2;
+    for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*s*.1,cy+Math.sin(a)*s*.1);ctx.quadraticCurveTo(cx+Math.cos(a+.35)*s*.26,cy+Math.sin(a+.35)*s*.26,cx+Math.cos(a)*s*.33,cy+Math.sin(a)*s*.33);ctx.stroke()}
+    ctx.fillStyle='#FFD45E';ctx.beginPath();ctx.arc(cx,cy,s*.07,0,7);ctx.fill();return}
+  const pending=B.at[i]>t,own=pending?0:B.own[i],c=pending?B.prev[i]:B.col[i],age=t-B.at[i];
+  let sc=1;if(!pending&&age>=0&&age<14)sc=1+Math.sin(age/14*Math.PI)*.2;
+  const inset=own?0:2.5,w=(s-inset*2)*sc,ox=x+s/2-w/2,oy=y+s/2-w/2;
+  const g=ctx.createLinearGradient(ox,oy,ox+w*.4,oy+w);g.addColorStop(0,CL[c]);g.addColorStop(.5,COLORS[c][1]);g.addColorStop(1,CD[c]);
+  ctx.fillStyle=g;rr(ox,oy,w,w,own?s*.1:s*.24);ctx.fill();
+  if(!own){ctx.fillStyle='rgba(255,255,255,.32)';ctx.beginPath();ctx.ellipse(ox+w*.38,oy+w*.26,w*.26,w*.13,-.5,0,7);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.1)';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(ox+w*(.25+((i*7+k*31)%50)/100),oy+w*(.55+((i*13+k*17)%35)/100),1.4,0,7);ctx.fill()}}
+  else if(own===1)flower(x+s/2,y+s/2,s*.2);
+  else{ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.4;const d=s*.15;ctx.beginPath();ctx.moveTo(x+s/2,y+s/2-d);ctx.lineTo(x+s/2+d,y+s/2);ctx.lineTo(x+s/2,y+s/2+d);ctx.lineTo(x+s/2-d,y+s/2);ctx.closePath();ctx.stroke()}
+  if(!pending&&age>=0&&age<10){ctx.fillStyle=`rgba(255,255,255,${.7*(1-age/10)})`;rr(ox,oy,w,w,s*.14);ctx.fill()}
+  const pw=B.pow[i];
+  if(pw&&!own){ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.arc(x+s/2,y+s/2,s*.33+Math.sin(t*.1+i)*1.5,0,7);ctx.fill();
+    ctx.font=`${Math.round(s*.42)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#000';ctx.fillText(POW_ICON[pw],x+s/2,y+s/2+1);ctx.textBaseline='alphabetic'}
+}
+function outline(who,col,lw){
+  const B=G.B,s=G.cell,t=G.t;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';ctx.beginPath();
+  const mine=i=>B.own[i]===who&&B.at[i]<=t;
+  for(let i=0;i<B.n;i++){if(!mine(i))continue;const [x,y]=cellXY(i),r=(i/B.cols)|0,c=i%B.cols;
+    if(r===0||!mine(i-B.cols)){ctx.moveTo(x,y);ctx.lineTo(x+s,y)}
+    if(r===B.rows-1||!mine(i+B.cols)){ctx.moveTo(x,y+s);ctx.lineTo(x+s,y+s)}
+    if(c===0||!mine(i-1)){ctx.moveTo(x,y);ctx.lineTo(x,y+s)}
+    if(c===B.cols-1||!mine(i+1)){ctx.moveTo(x+s,y);ctx.lineTo(x+s,y+s)}}
+  ctx.stroke();
+}
+function bowl(c,t){
+  const B=G.B,r=potRect(c),cx=r.x+r.w/2,cy=r.y+50,gain=G.gains?G.gains[c]:-1,ok=gain>=0&&G.phase==='pick',hov=G.hover===c&&ok;
+  ctx.save();if(!ok)ctx.globalAlpha=gain<0?.38:.6;
+  if(hov){ctx.fillStyle='rgba(255,255,255,.55)';rr(r.x+4,r.y,r.w-8,r.h,18);ctx.fill()}
+  const lift=hov?-4:0;
+  // powder heap
+  const pg=ctx.createRadialGradient(cx-8,cy-26+lift,3,cx,cy-12+lift,34);pg.addColorStop(0,CL[c]);pg.addColorStop(.6,COLORS[c][1]);pg.addColorStop(1,CD[c]);ctx.fillStyle=pg;
+  ctx.beginPath();ctx.moveTo(cx-30,cy-8+lift);ctx.quadraticCurveTo(cx-14,cy-44+lift,cx,cy-40+lift);ctx.quadraticCurveTo(cx+16,cy-44+lift,cx+30,cy-8+lift);ctx.closePath();ctx.fill();
+  // brass bowl
+  const bg=ctx.createLinearGradient(cx-36,0,cx+36,0);bg.addColorStop(0,'#B9791C');bg.addColorStop(.35,'#FFE08A');bg.addColorStop(.7,'#E2A93B');bg.addColorStop(1,'#9A6212');ctx.fillStyle=bg;
+  ctx.beginPath();ctx.moveTo(cx-36,cy-10+lift);ctx.quadraticCurveTo(cx-30,cy+22+lift,cx-12,cy+22+lift);ctx.lineTo(cx+12,cy+22+lift);ctx.quadraticCurveTo(cx+30,cy+22+lift,cx+36,cy-10+lift);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#FFF0B8';ctx.beginPath();ctx.ellipse(cx,cy-10+lift,36,5,0,0,7);ctx.fill();
+  ctx.fillStyle=COLORS[c][1];ctx.beginPath();ctx.ellipse(cx,cy-10+lift,31,3.4,0,0,7);ctx.fill();
+  ctx.restore();
+  ctx.textAlign='center';
+  if(gain>=0&&G.phase==='pick'){ctx.font=`700 17px ${FONT}`;ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(`+${gain}`,cx,cy+2+lift);ctx.fillStyle='#4A0E6B';ctx.fillText(`+${gain}`,cx,cy+2+lift)}
+  else if(gain<0){ctx.font=`600 12px ${FONT}`;ctx.fillStyle=THEMES[G.bi].night?'#fff':'#4A0E6B';ctx.fillText(c===B.cur[1]?'yours':'rival',cx,cy+1)}
+  ctx.font=`600 11px ${FONT}`;ctx.fillStyle='rgba(74,14,107,.75)';ctx.fillText(c+1,cx,cy+17+lift);
+}
+function draw(){
+  if(!G)return;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const B=G.B,t=G.t,T=THEMES[G.bi],s=G.cell,night=T.night,ink=night?'#fff':'#4A0E6B';
+  if(!bgCache)bgCache=makeBg(G.bi);
+  ctx.drawImage(bgCache,0,0,W,H);
+  for(const a of G.amb){ctx.globalAlpha=a.a*(night?1.5:1);ctx.drawImage(PUFF[a.c],a.x-a.r,a.y-a.r,a.r*2,a.r*2)}ctx.globalAlpha=1;
+  // board tray
+  const bw=s*B.cols,bh=s*B.rows;
+  ctx.fillStyle='rgba(40,10,60,.28)';rr(G.bx-12,G.by-6,bw+24,bh+26,22);ctx.fill();
+  const tg=ctx.createLinearGradient(0,G.by-12,0,G.by+bh+12);tg.addColorStop(0,'#FFF8EA');tg.addColorStop(1,'#F3E2C4');ctx.fillStyle=tg;rr(G.bx-12,G.by-12,bw+24,bh+24,22);ctx.fill();
+  ctx.strokeStyle='#E2A93B';ctx.lineWidth=3;rr(G.bx-12,G.by-12,bw+24,bh+24,22);ctx.stroke();
+  ctx.strokeStyle='rgba(226,169,59,.5)';ctx.lineWidth=1.5;ctx.setLineDash([2,6]);rr(G.bx-6,G.by-6,bw+12,bh+12,17);ctx.stroke();ctx.setLineDash([]);
+  for(let i=0;i<B.n;i++)drawTile(i,t);
+  outline(2,'rgba(42,16,70,.85)',4);outline(1,'rgba(255,255,255,.98)',4);
+  if(G.flash>0){ctx.globalAlpha=G.flash/14*.45;ctx.fillStyle='#fff';for(let i=0;i<B.n;i++)if(B.own[i]===G.flashWho&&B.at[i]<=t){const [x,y]=cellXY(i);ctx.fillRect(x,y,s,s)}ctx.globalAlpha=1}
+  // tiles you would win with the bowl under the pointer
+  if(G.phase==='pick'&&G.hover>=0&&G.gainCells&&G.gainCells[G.hover]){ctx.strokeStyle=`rgba(255,255,255,${.6+Math.sin(t*.2)*.35})`;ctx.lineWidth=3.5;
+    for(const i of G.gainCells[G.hover]){const [x,y]=cellXY(i);rr(x+4,y+4,s-8,s-8,s*.2);ctx.stroke()}}
+  // particles
+  for(const p of G.particles){ctx.globalAlpha=Math.min(1,p.life/24);const r=p.r*(1.6-p.life/p.max);ctx.drawImage(PUFF[p.c],p.x-r,p.y-r,r*2,r*2)}ctx.globalAlpha=1;
+  // tug-of-colour bar
+  const bx0=204,bwid=552,by0=12;ctx.fillStyle='rgba(255,255,255,.9)';rr(bx0-12,4,bwid+24,52,16);ctx.fill();
+  const f1=B.cnt[1]/B.play,f2=B.cnt[2]/B.play;
+  ctx.save();rr(bx0,by0,bwid,16,8);ctx.clip();ctx.fillStyle='#EFE3F5';ctx.fillRect(bx0,by0,bwid,16);
+  ctx.fillStyle=COLORS[B.cur[1]][1];ctx.fillRect(bx0,by0,bwid*f1,16);ctx.fillStyle=COLORS[B.cur[2]][1];ctx.fillRect(bx0+bwid*(1-f2),by0,bwid*f2,16);ctx.restore();
+  ctx.fillStyle='#2A1B3D';ctx.fillRect(bx0+bwid/2-1.5,by0-4,3,24);
+  ctx.font=`700 13px ${FONT}`;ctx.textAlign='center';ctx.fillStyle='#4A0E6B';ctx.fillText('past ½ wins',bx0+bwid/2,by0+36);
+  ctx.font=`600 14px ${FONT}`;ctx.textAlign='left';ctx.fillText(`Level ${G.level} · ${G.cfg.name}`,bx0,by0+36);
+  ctx.textAlign='right';ctx.fillText(`★ ${G.score}   🏆 ${G.wins}`,bx0+bwid,by0+36);
+  // side panels
+  const riv=RIVALS[G.cfg.rival],lead=B.cnt[1]-B.cnt[2];
+  for(const who of [1,2]){
+    const px=who===1?95:W-95,my=who===G.turn&&(G.phase==='pick'||G.phase==='think');
+    ctx.fillStyle=night?'rgba(20,10,50,.55)':'rgba(255,255,255,.72)';rr(px-82,62,164,376,24);ctx.fill();
+    if(my){ctx.strokeStyle=COLORS[B.cur[who]][1];ctx.lineWidth=4+Math.sin(t*.15)*1.5;rr(px-82,62,164,376,24);ctx.stroke()}
+    kid(px,150,who===1?HERO:riv,B.cur[who],t,who===1?lead>=0:lead<0,who===2);
+    ctx.textAlign='center';ctx.fillStyle=ink;ctx.font=`700 19px ${FONT}`;ctx.fillText(who===1?(player||'You'):riv.name,px,268);
+    stackedFrac(px,322,B.cnt[who],B.play,34,ink);
+    ctx.font=`500 13px ${FONT}`;ctx.fillStyle=ink;ctx.fillText('of the tiles',px,372);
+    ctx.font=`600 14px ${FONT}`;
+    const say=who===1?(G.phase==='pick'?'Your turn!':''):(G.phase==='think'?'Thinking'+'.'.repeat(1+((t/10)|0)%3):'');
+    if(say){ctx.fillStyle=COLORS[B.cur[who]][1];rr(px-58,392,116,30,15);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(say,px,412)}
+  }
+  // timer
+  const left=Math.max(0,G.total-G.elapsed);
+  ctx.fillStyle=left<60000?'#F0476A':'rgba(74,14,107,.88)';rr(95-58,16,116,34,17);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font=`700 19px ${FONT}`;ctx.textAlign='center';ctx.fillText('⏱ '+mmss(left),95,40);
+  // bowls
+  ctx.fillStyle=night?'rgba(20,10,50,.5)':'rgba(255,255,255,.6)';const pr0=potRect(0);rr(pr0.x-10,452,B.k*92+20,84,24);ctx.fill();
+  for(let c=0;c<B.k;c++)bowl(c,t);
+  // floating +N
+  for(const f of G.floats){ctx.globalAlpha=Math.min(1,f.life/25);ctx.font=`700 30px ${FONT}`;ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#fff';ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=CD[f.c];ctx.fillText(f.text,f.x,f.y)}ctx.globalAlpha=1;
+  // end-of-match card
+  if(G.phase==='end'){
+    const a=B.cnt[1],sf=simp([a,B.play]);
+    ctx.fillStyle='rgba(40,10,60,.45)';rr(G.bx-12,G.by-12,bw+24,bh+24,22);ctx.fill();
+    const cw=430,chh=268,cx=W/2-cw/2,cy=G.by+bh/2-chh/2;
+    ctx.fillStyle='#fff';rr(cx,cy,cw,chh,28);ctx.fill();ctx.strokeStyle=COLORS[B.cur[1]][1];ctx.lineWidth=5;rr(cx,cy,cw,chh,28);ctx.stroke();
+    ctx.textAlign='center';ctx.fillStyle='#4A0E6B';ctx.font=`700 34px ${FONT}`;
+    ctx.fillText(G.result==='win'?'You win! Holi hai!':G.result==='tie'?"It's a tie!":`${riv.name} wins this one`,W/2,cy+48);
+    ctx.font=`500 18px ${FONT}`;ctx.fillStyle='#2A1B3D';ctx.fillText('You coloured',W/2-104,cy+118);
+    stackedFrac(W/2,cy+100,a,B.play,36,'#FF2E88');
+    if(sf[1]!==B.play){ctx.font=`700 28px ${FONT}`;ctx.fillStyle='#2A1B3D';ctx.fillText('=',W/2+52,cy+120);stackedFrac(W/2+96,cy+100,sf[0],sf[1],36,'#8E5BE8')}
+    ctx.font=`500 18px ${FONT}`;ctx.fillStyle='#2A1B3D';ctx.fillText(sf[1]!==B.play?'of the board (simplest form)':'of the board',W/2,cy+170);
+    ctx.font=`700 20px ${FONT}`;ctx.fillStyle='#1FAF6B';ctx.fillText(`+${G.endPts} points`,W/2,cy+202);
+    ctx.font=`600 16px ${FONT}`;ctx.fillStyle='#6B5A7D';ctx.fillText(G.result==='win'?'Tap for the next level':'Tap to try this level again',W/2,cy+238);
+  }
+  // banner
+  if(G.msg&&G.phase!=='end'){ctx.globalAlpha=Math.min(1,G.msg.time/20);ctx.textAlign='center';
+    ctx.font=`700 46px ${FONT}`;ctx.lineWidth=9;ctx.strokeStyle='#4A0E6B';ctx.lineJoin='round';ctx.strokeText(G.msg.text,W/2,235);
+    const mg=ctx.createLinearGradient(0,200,0,245);mg.addColorStop(0,'#FFF6D0');mg.addColorStop(1,'#FFC24D');ctx.fillStyle=mg;ctx.fillText(G.msg.text,W/2,235);
+    ctx.font=`600 22px ${FONT}`;ctx.lineWidth=6;ctx.strokeText(G.msg.sub,W/2,275);ctx.fillStyle='#fff';ctx.fillText(G.msg.sub,W/2,275);ctx.globalAlpha=1}
+}
+
+
+/* ---------------- restore saved progress on load ---------------- */
+(function restore(){
+  if(S.set&&S.set.every(x=>BYID[x.id])){QUESTIONS=materialize(S.set);answers=S.answers||new Array(QUESTIONS.length).fill(null);
+    answers2=S.answers2||new Array(QUESTIONS.length).fill(null);cur=Math.min(S.cur||0,QUESTIONS.length-1);cur2=Math.min(S.cur2||0,Math.max(0,(S.retryIdx||[]).length-1))}
+  else if(S.phase!=='game'||!S.bonus)S={player,history:S.history||[],lastIds:S.lastIds,phase:'home'};
+  if(S.phase==='game'&&(S.result||S.bonus)){
+    if(S.game&&!S.game.over&&S.game.remaining>500){show('game');startGame(S.game,true)}
+    else{if(S.game)S.game.over=true;backToResults()}
+  }else routePhase();
+})();
+</script>
+</body>
+</html>
