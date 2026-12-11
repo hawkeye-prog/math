@@ -25,7 +25,7 @@ body{
 .bubbles span{position:absolute;bottom:-220px;border-radius:50%;filter:blur(26px);opacity:.42;animation:rise linear infinite}
 @keyframes rise{to{transform:translateY(-135vh) translateX(60px) scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.bubbles span{animation:none;bottom:auto}}
-main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:20px 16px 60px}
+main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:58px 16px 60px}
 .screen{display:none}
 .screen.on{display:block}
 h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;margin:.2em 0 .25em;font-weight:700;letter-spacing:-.01em;
@@ -136,10 +136,11 @@ button{font-family:inherit;cursor:pointer}
 .center{text-align:center}
 /* music button */
 #muteBtn{position:fixed;top:10px;right:10px;z-index:5;padding:8px 16px;font-size:1rem}
+#homeBtn{position:fixed;top:10px;left:10px;z-index:5;padding:8px 16px;font-size:1rem;display:none}
 /* game */
 #gameWrap{width:min(1000px,96vw);margin-left:50%;transform:translateX(-50%);position:relative}
 canvas{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 8px 0 rgba(74,14,107,.3);background:#FFE9C7;touch-action:manipulation;cursor:pointer}
-.gbar{display:flex;justify-content:space-between;align-items:center;margin:34px 4px 10px;gap:10px;flex-wrap:wrap}
+.gbar{display:flex;justify-content:space-between;align-items:center;margin:0 4px 10px;gap:10px;flex-wrap:wrap}
 .gbar .help{font-size:1rem;color:var(--deep);flex:1;min-width:240px}
 .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(74,14,107,.55);border-radius:24px;padding:16px}
 .overlay.on{display:flex}
@@ -149,6 +150,7 @@ canvas{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 8px 
 </head>
 <body>
 <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+<button class="btn alt" id="homeBtn" aria-label="Back to the main screen">🏠 Home</button>
 <button class="btn alt" id="muteBtn" aria-label="Turn music off">🎵 Music on</button>
 <main>
 
@@ -165,6 +167,7 @@ canvas{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 8px 
       <div>✏️ 20 questions, then check</div>
       <div>🎨 1 correct = 1 game minute</div>
     </div>
+    <div id="resumeRow" style="display:none;text-align:center;margin-bottom:18px"><button class="btn" id="resumeBtn"></button><p style="font-size:1rem;color:#6B5A7D;margin:.6em 0 0">Everything is saved. Pick up right where you stopped.</p></div>
     <label class="name" for="playerName">What's your name?</label>
     <div class="numrow">
       <input type="text" id="playerName" placeholder="Your name" maxlength="20" autocomplete="off">
@@ -675,6 +678,7 @@ function askMinutes(msg){
   const m=Math.round(parseFloat(v));return isFinite(m)&&m>0?Math.min(m,120):0;
 }
 function secretUnlock(){
+  if(S.atHome){if(S.phase==='game')resumeFromHome();else{delete S.atHome;saveState()}}
   if(S.phase==='game'&&typeof G!=='undefined'&&G&&!G.over){
     const m=askMinutes('Parent unlock: how many minutes to add to this game?');if(!m)return;
     G.total+=m*60000;saveGame();G.msg={text:'Bonus time!',sub:`+${m} minute${m===1?'':'s'}`,time:140};return;
@@ -886,6 +890,7 @@ function musicStop(){
   if(SND.ctx){SND.music.gain.cancelScheduledValues(SND.ctx.currentTime);SND.music.gain.setTargetAtTime(0,SND.ctx.currentTime,0.08)}
 }
 function musicFor(id){
+  $('homeBtn').style.display=id==='home'?'none':'inline-block';
   const m=id==='game'?'festive':'calm';
   if(m!==SND.mode){SND.mode=m;SND.step=0}
 }
@@ -893,14 +898,14 @@ function musicLabel(){$('muteBtn').textContent=SND.on?'🎵 Music on':'🔇 Musi
 function toggleMusic(){
   SND.on=!SND.on;try{localStorage.setItem(STORE+'.music',SND.on?'on':'off')}catch(e){}
   musicLabel();
-  if(SND.on&&!(S.phase==='game'&&G&&(G.paused||G.over))){audioInit();musicStart()}else musicStop();
+  if(SND.on&&!(S.phase==='game'&&!S.atHome&&G&&(G.paused||G.over))){audioInit();musicStart()}else musicStop();
 }
 $('muteBtn').onclick=e=>{e.stopPropagation();toggleMusic()};musicLabel();
 /* browsers only allow sound after a tap, so start the music on the first tap anywhere */
 document.addEventListener('pointerdown',e=>{
   if(e.target&&e.target.id==='muteBtn')return;
   audioInit();
-  if(SND.on&&!SND.timer&&!(S.phase==='game'&&G&&(G.paused||G.over)))musicStart();
+  if(SND.on&&!SND.timer&&!(S.phase==='game'&&!S.atHome&&G&&(G.paused||G.over)))musicStart();
 },true);
 const sfx={
   t(){return SND.ctx?SND.ctx.currentTime:0},
@@ -1134,7 +1139,7 @@ cv.addEventListener('pointerdown',e=>{
 cv.addEventListener('pointermove',e=>{if(!G)return;const [x,y]=cvPos(e);let h=potAt(x,y);if(h<0){const i=cellAt(x,y);if(i>=0&&!G.B.wall[i]&&G.B.own[i]===0)h=G.B.col[i]}G.hover=h});
 cv.addEventListener('pointerleave',()=>{if(G)G.hover=-1});
 addEventListener('keydown',e=>{
-  if(!G||S.phase!=='game'||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(!G||S.phase!=='game'||S.atHome||e.ctrlKey||e.altKey||e.metaKey)return;
   const k=e.key.toLowerCase();
   if(k>='1'&&k<='6'&&!G.paused&&!G.over){G.pick=+k-1;e.preventDefault()}
   if((k===' '||k==='enter')&&G.phase==='end'&&!G.paused){G.pick=-1;e.preventDefault()}
@@ -1366,11 +1371,44 @@ function draw(){
 }
 
 
+/* ---------------- Home button: go to the main screen from anywhere, and come back later ---------------- */
+function goHome(){
+  if(S.phase==='quiz'||S.phase==='retry'){saveNum();saveQuiz()}
+  if(S.phase==='game'&&G){if(G.over)backToResults();else{if(!G.paused)togglePause();saveGame()}}
+  if(S.phase&&S.phase!=='home')S.atHome=true;
+  saveState();renderHome();show('home');
+}
+function resumeFromHome(){
+  delete S.atHome;saveState();
+  if(S.phase==='game'){
+    if(S.game&&!S.game.over&&S.game.remaining>500){show('game');startGame(S.game,true)}
+    else{if(S.game)S.game.over=true;backToResults()}
+  }else routePhase();
+}
+$('homeBtn').onclick=goHome;
+$('resumeBtn').onclick=resumeFromHome;
+const renderHomeBase=renderHome;
+renderHome=function(){
+  renderHomeBase();
+  const on=!!S.atHome&&S.phase&&S.phase!=='home';
+  $('resumeRow').style.display=on?'':'none';
+  if(on){const done=(S.answers||[]).filter(a=>!blank(a)).length;
+    $('resumeBtn').textContent=S.phase==='quiz'?`Continue my questions (${done}/20 done)`:S.phase==='review1'||S.phase==='retry'?'Continue my second chance'
+      :S.phase==='game'?`Continue the Holi game (${mmss((S.game||{}).remaining||0)} left)`:'Back to my results';}
+};
+/* starting fresh while something is saved: ask first */
+$('startBtn').addEventListener('click',e=>{
+  if(!S.atHome)return;
+  const what=S.phase==='game'||(S.phase==='results'&&S.game&&!S.game.over&&S.game.remaining>500)?'your unused game time':'the questions you already started';
+  if(!confirm(`Start a brand-new set of questions? This replaces ${what}.`)){e.stopImmediatePropagation();e.preventDefault()}
+},true);
+
 /* ---------------- restore saved progress on load ---------------- */
 (function restore(){
   if(S.set&&S.set.every(x=>BYID[x.id])){QUESTIONS=materialize(S.set);answers=S.answers||new Array(QUESTIONS.length).fill(null);
     answers2=S.answers2||new Array(QUESTIONS.length).fill(null);cur=Math.min(S.cur||0,QUESTIONS.length-1);cur2=Math.min(S.cur2||0,Math.max(0,(S.retryIdx||[]).length-1))}
   else if(S.phase!=='game'||!S.bonus)S={player,history:S.history||[],lastIds:S.lastIds,phase:'home'};
+  if(S.atHome&&S.phase&&S.phase!=='home'){renderHome();show('home');return}
   if(S.phase==='game'&&(S.result||S.bonus)){
     if(S.game&&!S.game.over&&S.game.remaining>500){show('game');startGame(S.game,true)}
     else{if(S.game)S.game.over=true;backToResults()}
