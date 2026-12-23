@@ -312,6 +312,7 @@ details.grown li{margin:.3em 0;line-height:1.45}
         <button class="tb" id="muteBtn" aria-label="Turn music off">🎵 On</button>
         <button class="tb" id="fsBtn" aria-label="Full screen">⛶</button>
         <button class="tb" id="pauseBtn">Pause</button>
+        <button class="tb" id="endBtn">End game</button>
       </div>
     </div>
     <div id="quest"></div>
@@ -2385,7 +2386,9 @@ function toast(msg,cls){
 }
 let bannerT=0;
 function banner(big,small){const b=$('banner');b.innerHTML=`${big}<small>${small||''}</small>`;b.classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('on'),/^\d+$/.test(big)?900:3600)}
-function showOv(html){$('ovCard').innerHTML=html;$('ov').classList.add('on')}
+function showOv(html){
+  if(G&&!G.over&&!/leaveGame|backToResults/.test(html))html+='<p style="margin:14px 0 0"><button class="btn alt" onclick="leaveGame()">End game</button></p>';
+  $('ovCard').innerHTML=html;$('ov').classList.add('on')}
 function hideOv(){$('ov').classList.remove('on')}
 const selEnts=()=>G.sel.map(id=>G.by.get(id)).filter(e=>e&&!e.dead);
 const myUnits=()=>selEnts().filter(e=>e.team===0&&DEF[e.k].u);
@@ -2780,6 +2783,39 @@ function showVictory(){
   }else routePhase();
 })();
 
+/* ---------------- ask before erasing (in-page box) ---------------- */
+function askBox(title,text,yes,onYes){
+  const o=document.createElement('div');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',title);
+  o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,15,40,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML='<div style="background:#fff;color:#222b45;border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;font-family:inherit;box-shadow:0 20px 60px rgba(0,0,0,.4)"><div style="font-size:1.5rem;font-weight:700;margin-bottom:8px"></div><p style="font-size:1.05rem;line-height:1.5;margin:0 0 18px;color:#222b45"></p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button type="button">Cancel</button><button type="button"></button></div></div>';
+  const box=o.firstChild,b=o.querySelectorAll('button');box.children[0].textContent=title;box.children[1].textContent=text;b[1].textContent=yes;
+  b.forEach((x,i)=>{x.style.cssText='font:inherit;font-weight:700;font-size:1.05rem;min-height:46px;padding:10px 22px;border-radius:999px;cursor:pointer;border:2px solid '+(i?'#c62839;background:#c62839;color:#fff':'#b8bfd6;background:#fff;color:#222b45')});
+  const close=()=>o.remove();b[0].onclick=close;b[1].onclick=()=>{close();onYes()};
+  o.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});
+  document.body.appendChild(o);b[0].focus();
+}
+
+/* ---------------- end the game at any time: unused time is kept for later ---------------- */
+function leaveGame(){
+  if(!G)return;
+  if(!G.over){saveGame(true);G.paused=true;G.over=true}
+  musicStop();cancelAnimationFrame(raf);hideOv();
+  backToResults();window.scrollTo(0,0);
+}
+$('endBtn').onclick=leaveGame;
+
+/* ---------------- reset: erase everything this app saved on this device ---------------- */
+function resetProgress(){
+  askBox('Reset Kingdom of Lights?','This erases the name, scores, answers and game time saved for this app on this device. It cannot be undone.','Yes, erase it',()=>{
+    saveState=()=>{};S={phase:'home'};G=null;if(typeof raf!=='undefined')cancelAnimationFrame(raf);
+    try{Object.keys(localStorage).filter(k=>k===STORE||k.startsWith(STORE+'.')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+    location.reload();
+  });
+}
+(function(){const f=document.createElement('div');f.id='resetFoot';f.innerHTML='<button type="button">↺ Reset my progress</button>';
+  f.style.cssText='text-align:center;padding:10px 16px 26px;position:relative;z-index:2';f.firstChild.style.cssText='font:inherit;font-size:1rem;font-weight:600;min-height:44px;padding:8px 20px;border-radius:999px;cursor:pointer;background:rgba(255,255,255,.92);color:#5b2333;border:2px solid #d9a3ae';
+  f.firstChild.onclick=resetProgress;document.body.appendChild(f);
+  const st=document.createElement('style');st.textContent='body:has(#game.on) #resetFoot{display:none}';document.head.appendChild(st)})();
 </script>
 </body>
 </html>
